@@ -1,0 +1,70 @@
+Third-party material in the United Green Energy website
+=======================================================
+
+All of it is stored in this folder: the fonts in fonts/ and the photos in
+photos/. The logo and icons (photos/logo-mark.png, icon-32.png,
+icon-180.png) belong to United Green Energy System.
+
+
+FONTS
+-----
+
+Mona Sans
+  Copyright 2022 The Mona Sans Project Authors
+  (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
+  Licensed under the SIL Open Font License, Version 1.1.
+  Files: fonts/mona-sans-wide-latin.woff2 and
+         fonts/mona-sans-wide-rupee.woff2
+         (one width and weight: Latin characters, and the rupee sign,
+         as served by Google Fonts)
+  License text: fonts/OFL-monasans.txt
+
+Figtree
+  Copyright 2022 The Figtree Project Authors
+  (https://github.com/erikdkennedy/figtree)
+  Licensed under the SIL Open Font License, Version 1.1.
+  Files: fonts/figtree-latin.woff2 and fonts/figtree-rupee.woff2
+         (Latin characters, and the rupee sign, from Google Fonts)
+  License text: fonts/OFL-figtree.txt
+
+Anek Malayalam
+  Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
+  Licensed under the SIL Open Font License, Version 1.1.
+  Files: fonts/anek-malayalam.woff2 and
+         fonts/anek-malayalam-button.woff2
+         (the Malayalam letters, and only the few letters of the language
+         button, as served by Google Fonts)
+  License text: fonts/OFL-anekmalayalam.txt
+
+The Open Font License lets you use, change and redistribute the fonts,
+including in commercial work, but not sell the font files on their own.
+Keep each license file with its font.
+
+
+ICON
+----
+
+The WhatsApp mark on the round button is from Simple Icons
+(https://simpleicons.org), released under CC0 1.0. WhatsApp is a trademark
+of its owner; the mark is used only on the button that opens WhatsApp.
+
+
+PHOTOS
+------
+
+All five photos are from Unsplash. The files in the photos folder are
+cropped and resized copies (the roof is also cut out of its background and
+retouched), used under the Unsplash License:
+https://unsplash.com/license
+
+The license allows free use, commercial or not, without asking permission or
+crediting the photographer, though credit is appreciated. It does not allow
+selling the photos without significant changes, or collecting them to build
+a similar or competing service.
+
+Photographers, by photo:
+  roof, share     Sergio Martins      unsplash.com/photos/VAegToqdX3A
+  coast           Manas Nandurkar     unsplash.com/photos/hXE58aEf3io
+  midlands        Sreehari Devadas    images.unsplash.com/photo-1585229190075-5d94076e3c81
+  highrange       Shai Pal            unsplash.com/photos/hgTnF-2w5fM
+  terrace         Cong Long Vu        unsplash.com/photos/rY7NZOEiCzY

@@ -58,7 +58,7 @@
     cost: function (p) { return p.none ? '–' : p.over ? 'Planned on site' : '₹' + num(p.costLo) + '–' + num(p.costHi); },
     pay: function (p) {
       if (p.none || p.over || !p.payLo) return '';
-      if (p.payLo > 20) return 'pays back slowly at this use';
+      if (p.payLo > 20) return 'pays back slowly at this level of use';
       var a = half(p.payLo), b = half(p.payHi);
       return 'pays back in about ' + (a === b ? a : a + ' to ' + b) + (a === b && a === '1' ? ' year' : ' years');
     },
@@ -83,7 +83,7 @@
         (p.home ? 'a home' : 'a business') + ' using about ' + num(p.units) + ' units ' + per(p);
     },
     wa: function (p) {
-      if (p.none) return 'Hello United Green Energy. I would like to ask about rooftop solar for my ' +
+      if (p.none) return 'Hello United Green Energy. I’d like to ask about rooftop solar for my ' +
         (p.home ? 'home' : 'business') + '. My place: ';
       var span = p.months === 2 ? 'two months' : 'one month';
       return 'Hello United Green Energy. ' +
@@ -92,7 +92,7 @@
           : 'My KSEB bill shows about ' + num(p.units) + ' units for ' + span) +
         ', for ' + (p.home ? 'a home' : 'a business') +
         '. Your website suggests ' + (p.over ? 'a system of over 10 kW' : 'about ' + p.kw + ' kW') +
-        '. I would like a site visit. My place: ';
+        '. I’d like a site visit. My place: ';
     },
     speak: function (p) {
       return (p.none ? 'No bill entered. ' : p.by === 'rupees' ? en.hint(p) + '. ' : '') +
@@ -120,7 +120,7 @@
     cutOn: 'Power cut. On-grid switches off for safety, the hybrid runs on its battery and off-grid carries on.',
     cutOff: 'KSEB supply is on, and all three systems are running.',
 
-    askHello: 'Hello United Green Energy. I would like a site visit.',
+    askHello: 'Hello United Green Energy. I’d like a site visit.',
     askName: 'Name: ',
     askPlace: 'Place: ',
     askNeed: 'I need: ',
@@ -183,7 +183,7 @@
       if (!p.home) return 'പദ്ധതിയിലെ വായ്പ വീടുകൾക്കുള്ളതാണ്. സ്ഥാപനങ്ങൾക്ക് ബാങ്കുകൾ അവരുടെ സ്വന്തം നിരക്കിലാണ് വായ്പ നൽകുക.';
       if (!p.loan) return '3 കിലോവാട്ടിനു മുകളിൽ ബാങ്കുകൾ ഭവനവായ്പയുടെ നിരക്കിലാണ് വായ്പ നൽകുക. വിലയുടെ 20% നിങ്ങൾ തന്നെ അടയ്ക്കണം.';
       return p.kw + ' കിലോവാട്ട് പ്ലാനിന്, സാധാരണ വിലയുടെ 90% പത്തു വർഷത്തെ വായ്പയായി എടുത്താൽ മാസത്തവണ ഏകദേശം ₹' + num(p.emiLo) + '–' + num(p.emiHi) +
-        '. ഇപ്പോഴത്തെ കെഎസ്ഇബി ബിൽ മാസം ഏകദേശം ₹' + num(p.month) + '.';
+        ' വരും. ഇപ്പോൾ കെഎസ്ഇബി ബിൽ മാസം ഏകദേശം ₹' + num(p.month) + ' ആണ്.';
     },
     line: function (p) {
       if (p.none) return '';

@@ -575,10 +575,109 @@
       window.scrollTo({ top: window.scrollY + m.getBoundingClientRect().top - had.top, behavior: 'instant' });
       mine = window.scrollY;
     }
+    setTimeout(function () { root.classList.remove('is-still'); }, 400);
     place();
     /* once more when the letters have loaded, as they can change the height */
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
-    setTimeout(function () { root.classList.remove('is-still'); }, 400);
+  });
+
+  /* Presses: when a press begins and ends, for the light that spreads from
+     the finger (see "Taps and clicks" in styles.css). A mouse, a pen or a key
+     shows at once. A finger waits a moment first, so a finger that only means
+     to scroll lights nothing; if it lifts before then, the press shows as it
+     lifts. Every press stays lit for a short while, so even the quickest tap
+     is seen. -------------------------------------------------------------- */
+
+  safe('presses', function () {
+    var SEL = '.btn, .menu-btn, .cut-btn, .chips button, .seg button, .qa summary, .ch, .menu-links a, .check, ' +
+              '.logo, .lang, .head-call, .text-link, .links a, .menu-foot a, .foot a, .dock-edit, .dock-call';
+    var WAIT = 60;    /* a finger, before it lights anything (ms) */
+    var LEAST = 180;  /* the shortest a press stays lit */
+    var FADE = 700;   /* the light fading once let go */
+    var SLOP = 10;    /* a finger moving further than this is scrolling (px) */
+    var now = function () { return window.performance ? performance.now() : Date.now(); };
+    var cur = null;
+
+    function press(el, x, y) {
+      var r = el.getBoundingClientRect();
+      var px = x == null ? r.width / 2 : Math.min(Math.max(x - r.left, 0), r.width);
+      var py = y == null ? r.height / 2 : Math.min(Math.max(y - r.top, 0), r.height);
+      /* far enough to reach the furthest corner, with room for the soft edge */
+      var far = Math.sqrt(Math.pow(Math.max(px, r.width - px), 2) + Math.pow(Math.max(py, r.height - py), 2));
+      el.style.setProperty('--tx', px.toFixed(1) + 'px');
+      el.style.setProperty('--ty', py.toFixed(1) + 'px');
+      el.style.setProperty('--lmax', Math.ceil(far * 1.25 + 8) + 'px');
+      clearTimeout(el.ugLift);
+      el.classList.remove('is-press', 'is-lift');
+      void el.offsetWidth; /* a new press starts again from the finger */
+      el.classList.add('is-press');
+      el.ugLit = now();
+    }
+
+    function lift(el) {
+      if (!el.classList.contains('is-press')) return;
+      clearTimeout(el.ugLift);
+      el.ugLift = setTimeout(function () {
+        el.classList.remove('is-press');
+        el.classList.add('is-lift');
+        el.ugLift = setTimeout(function () { el.classList.remove('is-lift'); }, FADE);
+      }, Math.max(0, LEAST - (now() - el.ugLit)));
+    }
+
+    function finish(shown) {
+      if (!cur) return;
+      var c = cur; cur = null;
+      clearTimeout(c.timer);
+      if (shown && !c.lit) press(c.el, c.x, c.y);
+      if (shown || c.lit) lift(c.el);
+    }
+
+    document.addEventListener('pointerdown', function (e) {
+      if (e.button || !e.isPrimary) return;
+      var el = e.target.closest ? e.target.closest(SEL) : null;
+      finish(false);
+      if (!el || el.disabled) return;
+      cur = { el: el, id: e.pointerId, touch: e.pointerType === 'touch', x: e.clientX, y: e.clientY, lit: false };
+      if (cur.touch) {
+        cur.timer = setTimeout(function () { if (cur && cur.el === el) { press(el, cur.x, cur.y); cur.lit = true; } }, WAIT);
+      } else {
+        press(el, e.clientX, e.clientY);
+        cur.lit = true;
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointermove', function (e) {
+      if (!cur || e.pointerId !== cur.id) return;
+      if (cur.touch) {
+        if (Math.abs(e.clientX - cur.x) > SLOP || Math.abs(e.clientY - cur.y) > SLOP) finish(false);
+      } else {
+        /* a mouse that slides off the button lets it go */
+        var r = cur.el.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) finish(false);
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointerup', function (e) {
+      if (cur && e.pointerId === cur.id) finish(true);
+    }, { passive: true });
+    document.addEventListener('pointercancel', function (e) {
+      if (cur && e.pointerId === cur.id) finish(false);
+    }, { passive: true });
+
+    /* Enter and the space bar light from the middle */
+    var keyed = null;
+    document.addEventListener('keydown', function (e) {
+      if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
+      var a = document.activeElement;
+      var el = a && a.closest ? a.closest(SEL) : null;
+      if (!el || (e.key === ' ' && el.tagName === 'A')) return;
+      press(el, null, null);
+      keyed = el;
+    });
+    document.addEventListener('keyup', function (e) {
+      if (keyed && (e.key === 'Enter' || e.key === ' ')) { lift(keyed); keyed = null; }
+    });
+    window.addEventListener('blur', function () { finish(false); if (keyed) { lift(keyed); keyed = null; } });
   });
 
   runPainters();

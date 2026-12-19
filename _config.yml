@@ -1,0 +1,3 @@
+# GitHub Pages: publish the site, not the notes for its owner.
+exclude:
+  - README.md

@@ -17,7 +17,8 @@
     4 Type            11 Subsidy, chart   18 Plan dock
     5 Buttons, links  12 Across Kerala    19 Motion
     6 Header, menu    13 Systems          20 Smaller screens
-    7 Hero            14 How it works     21 Malayalam                     */
+    7 Hero            14 How it works     21 Malayalam
+                                          22 Taps and clicks               */
 
 /* 1 Fonts ------------------------------------------------------------------ */
 
@@ -108,6 +109,7 @@ html {
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--head-h) + 16px);
+  scroll-padding-bottom: 96px; /* what a key moves to stays clear of the plan bar */
 }
 body {
   margin: 0;
@@ -116,13 +118,20 @@ body {
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
 img { display: block; max-width: 100%; height: auto; }
+/* words such as "5-year" that should never break at the hyphen */
+.nw { white-space: nowrap; }
+/* headings and questions that run to a second line share the words out
+   evenly, so none ends on a single word */
+:where(h2, h3, h4, summary) { text-wrap: balance; }
+/* and longer text never leaves a lone word on its last line */
+:where(p, li) { text-wrap: pretty; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; color: inherit; }
 ::selection { background: var(--coral); color: var(--midnight); }
 :focus-visible { outline: 3px solid var(--emerald); outline-offset: 3px; }
-.kerala :focus-visible, .contact-text :focus-visible, .foot :focus-visible, .dock :focus-visible { outline-color: var(--white); }
+.kerala :focus-visible, .biz :focus-visible, .contact-text :focus-visible, .foot :focus-visible, .dock :focus-visible { outline-color: var(--white); }
 
 .wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--pad); }
 .sr-only {
@@ -169,12 +178,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   cursor: pointer;
   transition: background-color .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
 }
-.btn:hover { background: var(--midnight); color: var(--white); }
-.btn:active { transform: translateY(1px); }
+@media (hover: hover) { .btn:hover { background: var(--midnight); color: var(--white); } }
 .btn-sm { min-height: 42px; padding: 0 18px; font-size: 15px; }
 /* the header's main action: midnight, so the hero keeps the one coral button */
 .head-wa { gap: 8px; padding-left: 15px; background: var(--midnight); color: var(--white); }
-.head-wa:hover { background: var(--emerald-deep); color: var(--white); }
+@media (hover: hover) { .head-wa:hover { background: var(--emerald-deep); color: var(--white); } }
 .hw-i { flex: none; width: 18px; height: 18px; fill: currentColor; }
 .btn-wide { width: 100%; }
 /* the hero's button points on to the plan */
@@ -183,15 +191,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
   fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
   transition: transform .25s var(--ease);
 }
-.hero-cta:hover .cta-i { transform: translateX(4px); }
-.hero-cta:active { background: var(--ink-2); }
+@media (hover: hover) { .hero-cta:hover .cta-i { transform: translateX(4px); } }
 
 .text-link {
   padding: 0; border: 0; background: none; cursor: pointer;
   font: inherit; font-weight: 600; color: inherit;
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
 }
-.text-link:hover { text-decoration-thickness: 2px; }
+@media (hover: hover) { .text-link:hover { text-decoration-thickness: 2px; } }
 
 /* 6 Header, menu ------------------------------------------------------------ */
 
@@ -223,7 +230,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: linear-gradient(var(--coral), var(--coral)) 0 100% / 0 2px no-repeat;
   transition: background-size .3s var(--ease);
 }
-.links a:hover, .links a[aria-current] { background-size: 100% 2px; }
+.links a[aria-current] { background-size: 100% 2px; }
+@media (hover: hover) { .links a:hover { background-size: 100% 2px; } }
 /* the section on screen: underlined, and a little heavier. Each link keeps
    the width of its heavier self (a hidden copy), so none of them shifts. */
 .links a[aria-current] { font-weight: 650; }
@@ -239,7 +247,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-variant-numeric: tabular-nums;
 }
 .hc-i { flex: none; width: 17px; height: 17px; fill: currentColor; }
-.head-call:hover .hc-t { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+@media (hover: hover) { .head-call:hover .hc-t { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; } }
 
 /* the other language: a plain link, always in its own letters */
 .lang {
@@ -250,7 +258,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .lang-i { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 .lang[lang="ml"] span { padding-top: 2px; font-family: 'Anek Malayalam Button', 'Nirmala UI', 'Kartika', sans-serif; font-size: 16px; }
-.lang:hover span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+@media (hover: hover) { .lang:hover span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; } }
 
 .menu-btn {
   display: none; align-items: center; gap: 10px;
@@ -388,7 +396,7 @@ html.is-reduced .roof-glass { display: none; }
 .plan-res { display: flex; flex-direction: column; border-left: 1px solid var(--rule); }
 
 .pi-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.pi-label { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+.pi-label { font-size: 14.5px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
 .pi-num {
   display: flex; align-items: baseline; gap: 6px; flex: none;
   padding: 2px 12px 2px 10px;
@@ -457,7 +465,7 @@ html.is-reduced .roof-glass { display: none; }
   font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer;
   transition: border-color .2s var(--ease), color .2s var(--ease);
 }
-.chips button:hover { border-color: var(--midnight); color: var(--midnight); }
+@media (hover: hover) { .chips button:hover { border-color: var(--midnight); color: var(--midnight); } }
 
 .pi-segs { display: grid; gap: 8px; }
 .seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: var(--ice); }
@@ -468,7 +476,7 @@ html.is-reduced .roof-glass { display: none; }
   font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
   transition: background-color .2s var(--ease), color .2s var(--ease);
 }
-.seg button:hover { color: var(--midnight); }
+@media (hover: hover) { .seg button:hover { color: var(--midnight); } }
 .seg button[aria-pressed="true"] { background: var(--midnight); color: var(--white); }
 
 .plan-out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -585,7 +593,7 @@ html.no-js .plan-nojs { display: block; }
   background: var(--white);
   box-shadow: 0 0 0 1px rgb(16 39 77 / .06), 0 28px 56px -44px rgb(16 39 77 / .5);
 }
-.ch-read { min-height: 1.5em; margin: 0 0 26px 84px; font-size: 18px; line-height: 1.4; }
+.ch-read { min-height: 1.5em; margin: 0 0 26px 84px; font-size: 18px; line-height: 1.4; text-wrap: balance; }
 .ch-read b { font-weight: 700; }
 .ch-plot {
   --px: 20; --py: 66.67;
@@ -717,7 +725,7 @@ html.no-js .plan-nojs { display: block; }
   box-shadow: 0 8px 18px -12px rgb(16 39 77 / .55);
   transition: box-shadow .2s var(--ease);
 }
-.cut-btn:hover { box-shadow: 0 0 0 4px var(--ice), 0 8px 18px -12px rgb(16 39 77 / .55); }
+@media (hover: hover) { .cut-btn:hover { box-shadow: 0 0 0 4px var(--ice), 0 8px 18px -12px rgb(16 39 77 / .55); } }
 .cut-track {
   position: relative; flex: none;
   width: 48px; height: 28px; border-radius: 14px;
@@ -735,7 +743,8 @@ html.no-js .plan-nojs { display: block; }
 .cut-btn[aria-checked="false"] .cut-track i { left: 4px; }
 /* both words share one place, so the switch keeps its width */
 .cut-v { display: inline-grid; font-weight: 700; }
-.cut-v > span { grid-area: 1 / 1; }
+.cut-v > span { grid-area: 1 / 1; align-self: center; }
+.cut-k, .cut-v > span { white-space: nowrap; }
 .cut-on { color: var(--emerald-deep); }
 .cut-off { color: var(--coral-deep); visibility: hidden; }
 .cut-btn[aria-checked="false"] .cut-on { visibility: hidden; }
@@ -794,25 +803,27 @@ html.no-js .st-state { display: none; }
 .kit-lede { font-size: 16px; color: var(--slate); }
 .kit-g {
   display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1.45fr) minmax(0, 1fr);
-  gap: 6px clamp(20px, 3vw, 44px); align-items: baseline;
-  padding: 26px 0;
+  gap: 14px clamp(20px, 3vw, 44px); align-items: start;
+  padding: 34px 0;
   border-bottom: 1px solid var(--rule);
 }
-.kit-k { font-size: 15px; font-weight: 650; line-height: 1.4; }
+/* the label and the words start level with the middle of the first row of logos */
+.kit-k { padding-top: 10px; font-size: 15px; font-weight: 650; line-height: 1.4; }
 /* The makers' own logos, drawn in one colour (the navy of the text) so that
    ten different brand colours don't fight the page. Each is sized to take
    about the same space whatever its shape; the sizes are the width and
    height in index.html (the width sets the size; the height follows the
-   file's own shape). Every logo sits in a row 36px tall whose middle
-   lines up with the first line of the words beside it, with wide gaps so
-   the names don't crowd each other. */
+   file's own shape). The logos sit in an even grid: every cell the same
+   width and 40px tall, the same gaps across and down, and the columns line
+   up from one group to the next. Three columns where there is room, two
+   where there isn't, never more than three. */
 .kit-logos {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 18px 52px;
-  align-self: start; margin-top: -7px;
+  display: grid; gap: 22px 28px; align-items: center;
+  grid-template-columns: repeat(auto-fill, minmax(max(150px, calc((100% - 56px) / 3)), 1fr));
 }
-.kit-logos li { display: flex; align-items: center; height: 36px; }
-.kit-w { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
-.kit-note { max-width: 84ch; margin-top: 16px; font-size: 14px; line-height: 1.5; color: var(--slate); }
+.kit-logos li { display: flex; align-items: center; min-width: 0; height: 40px; }
+.kit-w { padding-top: 9px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.kit-note { max-width: 84ch; margin-top: 22px; font-size: 14px; line-height: 1.55; color: var(--slate); }
 
 /* the other things we fit: one panel, four parts, each with its own question */
 .more { margin-top: clamp(56px, 6vw, 88px); }
@@ -843,7 +854,7 @@ html.no-js .st-state { display: none; }
 .ticks-d li::before { border-color: var(--rule-e); }
 .biz-note { max-width: 40em; margin-top: 22px; font-size: 16px; line-height: 1.55; color: var(--soft); }
 .biz-btn { margin-top: 26px; }
-.biz-btn:hover { background: var(--ice); color: var(--midnight); }
+@media (hover: hover) { .biz-btn:hover { background: var(--ice); color: var(--midnight); } }
 /* The places we have worked, as a directory across the full width: each
    name with what the place is and where. The resorts fill the first column,
    the school, hospital and park the second, lined up with the two columns
@@ -939,7 +950,7 @@ html.no-js .st-state { display: none; }
 }
 .qa summary::after { transform: rotate(90deg); }
 .qa[open] summary::after { transform: rotate(0deg); }
-.qa summary:hover { color: var(--emerald-deep); }
+@media (hover: hover) { .qa summary:hover { color: var(--emerald-deep); } }
 .qa p { max-width: 62ch; padding: 0 0 26px; color: var(--ink-2); }
 
 /* 16 Contact and form --------------------------------------------------------- */
@@ -961,7 +972,7 @@ html.no-js .st-state { display: none; }
 .channels li:last-child .ch { border-bottom: 1px solid var(--rule-e); }
 .ch-t { font-family: var(--display); font-stretch: var(--display-w); font-size: clamp(21px, 1.98vw, 27px); font-weight: 600; line-height: 1.15; letter-spacing: -.006em; word-spacing: .07em; }
 .ch-d { font-size: 14px; color: var(--white); }
-.ch:hover .ch-t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+@media (hover: hover) { .ch:hover .ch-t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; } }
 
 .shop { margin-top: 32px; }
 .shop .h3 { margin-bottom: 6px; color: var(--white); }
@@ -1045,7 +1056,7 @@ html.no-js .contact-grid { grid-template-columns: minmax(0, 1fr); }
 .foot-visit p + p, .foot-visit address + p { margin-top: 14px; }
 .foot-visit address a { display: inline-block; padding: 2px 0; }
 .foot a { color: var(--white); text-decoration: none; }
-.foot a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+@media (hover: hover) { .foot a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
 .foot-out-list {
   display: flex; flex-wrap: wrap; gap: 4px clamp(24px, 3vw, 40px);
   padding: 14px 0;
@@ -1086,7 +1097,7 @@ html.no-js .contact-grid { grid-template-columns: minmax(0, 1fr); }
 .dock-edit, .dock-call { font-size: 15px; font-weight: 600; color: var(--white); text-underline-offset: 3px; white-space: nowrap; }
 .dock-call { display: none; }
 .dock-wa { min-height: 44px; padding: 0 20px; white-space: nowrap; }
-.dock-wa:hover { background: var(--ice); color: var(--midnight); }
+@media (hover: hover) { .dock-wa:hover { background: var(--ice); color: var(--midnight); } }
 html.no-js .dock { display: none; }
 
 /* 19 Motion ------------------------------------------------------------------ */
@@ -1243,8 +1254,8 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
 /* Windows 960 to 1200 wide: each group's label above its logos, as on
    tablets, so the logos keep their room. */
 @media (min-width: 960px) and (max-width: 1199.98px) and (orientation: landscape) {
-  .kit-g { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
-  .kit-k { grid-column: 1 / -1; }
+  .kit-g { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); row-gap: 16px; }
+  .kit-k { grid-column: 1 / -1; padding-top: 0; }
 }
 
 /* Tall tablets and narrow windows: one column for most sections. */
@@ -1254,8 +1265,8 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
   .kerala-side { margin-top: 18px; }
   .biz-grid { grid-template-columns: minmax(0, 1fr); }
   .biz-main { margin-top: 32px; }
-  .kit-g { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
-  .kit-k { grid-column: 1 / -1; }
+  .kit-g { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); row-gap: 16px; }
+  .kit-k { grid-column: 1 / -1; padding-top: 0; }
   .regions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 40px; }
   .r-coast { grid-column: 1 / -1; margin-top: 0; }
   .r-coast .region-ph { aspect-ratio: 16 / 9; }
@@ -1333,10 +1344,11 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
   .micro { margin-top: 30px; padding: 18px 18px 20px; }
   .clients-list { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
   .clients-list li { padding: 16px 0 17px; }
-  .kit-g { display: block; padding: 20px 0; }
-  .kit-k { margin-bottom: 4px; font-size: 14px; color: var(--ink-2); }
-  .kit-logos { margin-top: 0; gap: 14px 36px; }
-  .kit-w { margin-top: 6px; }
+  .kit-g { display: block; padding: 30px 0 32px; }
+  .kit-k { margin-bottom: 16px; padding-top: 0; color: var(--ink-2); }
+  .kit-logos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+  .kit-w { margin-top: 22px; padding-top: 0; font-size: 16px; }
+  .kit-note { margin-top: 24px; }
   .more-list { grid-template-columns: minmax(0, 1fr); margin-inline: -6px; }
   .more-i { padding: 20px 20px 22px; }
   .more-i + .more-i { border-left: 0; border-top: 1px solid var(--rule); }
@@ -1367,6 +1379,8 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
   .qa summary::before, .qa summary::after { right: 4px; }
 
   .ch-t { font-size: clamp(18px, 5.3vw, 22px); }
+  /* each way to reach us is a short stack: what to press, then what it is */
+  .ch { flex-direction: column; align-items: flex-start; }
   .ask-form { margin-inline: -6px; border-radius: 18px; }
   /* One column on a phone: the company, the page's sections in two short
      columns, then how to find us. The services list stays on wider screens
@@ -1423,11 +1437,20 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
   .menu-btn { width: 44px; padding: 0; justify-content: center; }
 }
 
-@media (max-width: 359.98px) {
-  .head-wa { display: none; } /* it is in the plan bar and the contact section */
+/* On narrower phones the language link gives up its side padding, and below
+   390px its globe too (the language's own name says what it is), so the
+   company's name always fits on two lines. */
+@media (max-width: 419.98px) {
+  .lang { padding-inline: 6px; }
+}
+@media (max-width: 389.98px) {
+  .head-in { gap: 8px; }
+  .head-act { gap: 5px; }
+  .lang-i { display: none; }
 }
 
 @media (max-width: 359.98px) {
+  .head-wa { display: none; } /* it is in the plan bar and the contact section */
   .plan-in, .plan-res { padding: 16px; }
   .po:nth-child(odd) { padding-right: 10px; }
   .po:nth-child(even) { padding-left: 12px; }
@@ -1484,17 +1507,17 @@ html[lang="ml"] .foot-tag { font-size: 19px; line-height: 1.4; }
    are set a little smaller there, still larger than the footer's small print */
 @media (max-width: 339.98px) {
   html[lang="ml"] .foot-nav .foot-links a { font-size: 14.5px; }
+  html[lang="ml"] .ch-note { font-size: 12px; } /* the subsidy cap's note stays inside the chart */
+  html[lang="ml"] .cut-btn { gap: 10px; padding: 0 14px 0 12px; font-size: 14px; } /* the supply switch keeps to one line */
 }
 html[lang="ml"] .dock-plan b { font-size: 19px; line-height: 1.2; }
 
-/* The header's links and WhatsApp label are longer in Malayalam, so the row
-   keeps room around the company's name in other ways: the phone shows as its
-   handset at every width, the gaps stay narrow up to 1280px, and below 1180px
-   WhatsApp is its mark alone. The number and the label are still read out. */
+/* The header's links are longer in Malayalam, so the row keeps room around
+   the company's name in other ways: the gaps between the links are a little
+   narrower, and below 1180px WhatsApp is its mark alone (its name is still
+   read out). The phone number shows in full from 1360px, as in English. */
 @media (min-width: 1360px) {
-  html[lang="ml"] .head-call { width: 42px; padding: 0; }
-  html[lang="ml"] .hc-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-  html[lang="ml"] .hc-i { width: 19px; height: 19px; }
+  html[lang="ml"] .links { gap: 24px; }
 }
 @media (min-width: 1100px) and (max-width: 1279.98px) {
   html[lang="ml"] .links { gap: 18px; }
@@ -1504,6 +1527,15 @@ html[lang="ml"] .dock-plan b { font-size: 19px; line-height: 1.2; }
 @media (min-width: 1100px) and (max-width: 1179.98px) {
   html[lang="ml"] .head-wa { width: 44px; padding: 0; }
   html[lang="ml"] .hw-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+}
+
+/* The three credentials' labels are longer in Malayalam. On tablets they
+   still share one row, with each description on two lines, rather than
+   leaving one alone on a row of its own. */
+@media (min-width: 760px) and (max-width: 1023.98px) {
+  html[lang="ml"] .seals { flex-wrap: nowrap; }
+  html[lang="ml"] .seal { flex: 0 1 auto; min-width: 0; gap: 12px; padding-right: 14px; }
+  html[lang="ml"] .seal b { white-space: nowrap; }
 }
 
 /* the calculator: the longer label gets its own line, and the unit is smaller
@@ -1578,4 +1610,81 @@ html[lang="ml"] .pm-v { white-space: normal; }
 }
 @media (orientation: landscape) and (max-height: 500.98px) {
   html[lang="ml"] .hero-title { font-size: clamp(22px, 7.6vh, 34px); }
+}
+
+/* 22 Taps and clicks ---------------------------------------------------------- */
+
+/* Phones lay a see-through box of their own over whatever is tapped. That
+   box is switched off. In its place a press lets the light in: a soft, warm
+   light spreads out from the point the finger touched and fills the button,
+   the way sun spreads through a window, and the button settles a little into
+   the page. When it is let go the light fades as it finishes spreading and
+   the button rises back. Every movement comes to rest without bouncing, and
+   a new press can start at any moment. Rows (the questions, the ways to
+   reach us, the phone menu, the form's tick box) light up the same way
+   without settling; small text links dim and come back. app.js ("Presses")
+   decides when a press begins and ends, and marks it with .is-press and then
+   .is-lift; it also gives the point touched (--tx, --ty) and how far the
+   light has to reach (--lmax). */
+html { -webkit-tap-highlight-color: transparent; }
+
+@property --lr { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --glow-now { syntax: '<color>'; inherits: false; initial-value: transparent; }
+
+:root { --glide: cubic-bezier(.22, 1, .36, 1); }
+
+/* the colour of the light: warm sunlight on the coral buttons, white on the
+   dark ones, a little clay-coral on white and ice */
+.btn { --glow: rgb(255 240 214 / .42); }
+.head-wa, .seg button[aria-pressed="true"], .ch { --glow: rgb(255 255 255 / .2); }
+.menu-btn, .cut-btn, .chips button, .seg button, .qa summary, .menu-links a, .check { --glow: rgb(235 107 77 / .16); }
+.seg button[aria-pressed="true"] { --glow: rgb(255 255 255 / .2); }
+@media (hover: hover) {
+  .btn:hover, .head-wa:hover { --glow: rgb(255 255 255 / .2); }
+  .biz-btn:hover, .dock-wa:hover { --glow: rgb(235 107 77 / .2); }
+}
+
+/* the buttons: at rest, and how they come back */
+.btn, .menu-btn, .cut-btn, .chips button, .seg button {
+  transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease),
+              scale .6s var(--glide);
+}
+/* pressed: the light grows from the finger and the button settles */
+.btn.is-press, .menu-btn.is-press, .cut-btn.is-press, .chips button.is-press, .seg button.is-press {
+  scale: .975;
+  transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease),
+              scale .22s var(--glide), --lr .7s var(--glide), --glow-now .14s linear;
+}
+/* let go: the light keeps spreading as it fades, the button rises back */
+.btn.is-lift, .menu-btn.is-lift, .cut-btn.is-lift, .chips button.is-lift, .seg button.is-lift {
+  transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease),
+              scale .6s var(--glide), --lr .7s var(--glide), --glow-now .65s var(--glide);
+}
+.qa summary.is-press, .ch.is-press, .menu-links a.is-press, .check.is-press { transition: --lr .7s var(--glide), --glow-now .14s linear; }
+.qa summary.is-lift, .ch.is-lift, .menu-links a.is-lift, .check.is-lift { transition: --lr .7s var(--glide), --glow-now .65s var(--glide); }
+
+.btn.is-press, .menu-btn.is-press, .cut-btn.is-press, .chips button.is-press, .seg button.is-press,
+.qa summary.is-press, .ch.is-press, .menu-links a.is-press, .check.is-press { --lr: var(--lmax, 160px); --glow-now: var(--glow); }
+.btn.is-lift, .menu-btn.is-lift, .cut-btn.is-lift, .chips button.is-lift, .seg button.is-lift,
+.qa summary.is-lift, .ch.is-lift, .menu-links a.is-lift, .check.is-lift { --lr: var(--lmax, 160px); --glow-now: transparent; }
+
+/* the light itself: brightest under the finger, softening to nothing at its edge */
+.btn.is-press, .menu-btn.is-press, .cut-btn.is-press, .chips button.is-press, .seg button.is-press,
+.qa summary.is-press, .ch.is-press, .menu-links a.is-press, .check.is-press,
+.btn.is-lift, .menu-btn.is-lift, .cut-btn.is-lift, .chips button.is-lift, .seg button.is-lift,
+.qa summary.is-lift, .ch.is-lift, .menu-links a.is-lift, .check.is-lift {
+  background-image: radial-gradient(circle var(--lr) at var(--tx, 50%) var(--ty, 50%),
+    var(--glow-now), color-mix(in srgb, var(--glow-now) 55%, transparent) 42%, transparent);
+}
+
+/* small text links: dim at once, come back slowly */
+.logo, .lang, .head-call, .text-link, .menu-foot a, .foot a, .dock-edit, .dock-call { transition: opacity .55s var(--glide); }
+.links a { transition: background-size .3s var(--ease), opacity .55s var(--glide); }
+.logo.is-press, .lang.is-press, .head-call.is-press, .text-link.is-press, .links a.is-press, .menu-foot a.is-press,
+.foot a.is-press, .dock-edit.is-press, .dock-call.is-press { opacity: .5; transition: opacity .12s var(--glide); }
+
+/* With less motion asked for, a press is a plain tint that comes and goes:
+   nothing grows and nothing settles. */
+@media (prefers-reduced-motion: reduce) {
+  .btn.is-press, .menu-btn.is-press, .cut-btn.is-press, .chips button.is-press, .seg button.is-press { scale: none; }
 }

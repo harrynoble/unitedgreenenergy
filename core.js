@@ -46,10 +46,41 @@
     return io;
   };
 
+  /* A box whose words change keeps one size. Hidden copies of its longest
+     wordings share one grid cell with the words on show (.hold in
+     styles.css), so the box always takes the room the longest of them needs,
+     at any width and in either language, and nothing around it moves when
+     the words change. list holds the wordings; fill(copy, item) writes one
+     the way the page writes it, and plain text is written when there is no
+     fill. The copies are hidden from screen readers and from searches. */
+  UG.hold = function (box, list, fill) {
+    if (!box) return;
+    box.classList.add('hold');
+    UG.qsa(':scope > .hold-copy', box).forEach(function (c) { c.remove(); });
+    list.forEach(function (item) {
+      var c = document.createElement('span');
+      c.className = 'hold-copy';
+      c.setAttribute('aria-hidden', 'true');
+      if (fill) fill(c, item); else c.textContent = item;
+      box.appendChild(c);
+    });
+  };
+
   /* The shop's numbers, written once. WhatsApp is the main phone. */
   UG.WA = '919497094334';
   UG.MAIL = 'ugeidukki@gmail.com';
   UG.wa = function (text) {
     return 'https://wa.me/' + UG.WA + '?text=' + encodeURIComponent(text);
+  };
+
+  /* Visitor statistics: hands an event to whichever service has been added
+     to the page (Plausible, Umami or Google Analytics 4), and does nothing if
+     none has. A statistics service must never break the page. */
+  UG.track = function (name, props) {
+    try {
+      if (typeof window.plausible === 'function') window.plausible(name, props ? { props: props } : undefined);
+      else if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, props);
+      else if (typeof window.gtag === 'function') window.gtag('event', name, props || {});
+    } catch (e) { /* ignore */ }
   };
 })();

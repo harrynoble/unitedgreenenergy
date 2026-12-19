@@ -137,18 +137,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .skip:focus { top: 12px; }
 
-/* 4 Type -------------------------------------------------------------------- */
+/* A box that keeps one size whatever it says: the words on show and hidden
+   copies of its longest wordings share one grid cell, so it is always as
+   large as the largest of them (UG.hold in core.js). */
+.hold { display: grid; grid-template-columns: minmax(0, 1fr); }
+.hold > * { grid-area: 1 / 1; min-width: 0; }
+.hold-copy { visibility: hidden; pointer-events: none; user-select: none; }
 
-.eyebrow {
-  display: flex; align-items: center; gap: 12px;
-  margin-bottom: 18px;
-  font-size: 14px; font-weight: 600; letter-spacing: .02em; line-height: 1.3;
-  color: var(--emerald-deep);
-}
-.eyebrow::before { content: ""; flex: none; width: 28px; height: 2px; background: var(--coral); }
-.eyebrow-d { color: var(--coral); }
-.contact .eyebrow-d { color: var(--white); }
-.contact .eyebrow-d::before { background: var(--white); }
+/* 4 Type -------------------------------------------------------------------- */
 
 .h2 {
   font-family: var(--display); font-stretch: var(--display-w); font-weight: 600;
@@ -176,11 +172,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn:hover { background: var(--midnight); color: var(--white); }
 .btn:active { transform: translateY(1px); }
 .btn-sm { min-height: 42px; padding: 0 18px; font-size: 15px; }
-/* outlined, so the hero keeps the one filled button on the first screen */
-.head-wa { gap: 0; border: 1.5px solid var(--midnight); background: transparent; color: var(--midnight); }
-.head-wa:hover { background: var(--midnight); color: var(--white); }
-.hw-i { display: none; width: 22px; height: 22px; fill: currentColor; }
+/* the header's main action: midnight, so the hero keeps the one coral button */
+.head-wa { gap: 8px; padding-left: 15px; background: var(--midnight); color: var(--white); }
+.head-wa:hover { background: var(--emerald-deep); color: var(--white); }
+.hw-i { flex: none; width: 18px; height: 18px; fill: currentColor; }
 .btn-wide { width: 100%; }
+/* the hero's button points on to the plan */
+.cta-i {
+  flex: none; width: 18px; height: 18px; margin-right: -4px;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform .25s var(--ease);
+}
+.hero-cta:hover .cta-i { transform: translateX(4px); }
+.hero-cta:active { background: var(--ink-2); }
 
 .text-link {
   padding: 0; border: 0; background: none; cursor: pointer;
@@ -196,7 +200,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: var(--ice);
   transition: background-color .3s var(--ease), box-shadow .3s var(--ease);
 }
-.head.is-scrolled { background: var(--white); box-shadow: 0 1px 0 var(--rule); }
+/* once the page moves, the header turns to frosted white over what passes under it */
+.head.is-scrolled {
+  background: rgb(255 255 255 / .84); box-shadow: 0 1px 0 var(--rule);
+  -webkit-backdrop-filter: saturate(1.5) blur(16px); backdrop-filter: saturate(1.5) blur(16px);
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .head.is-scrolled { background: var(--white); }
+}
 .head-in {
   display: flex; align-items: center; gap: 28px;
   height: var(--head-h); max-width: var(--max);
@@ -213,20 +224,33 @@ button, input, select, textarea { font: inherit; color: inherit; }
   transition: background-size .3s var(--ease);
 }
 .links a:hover, .links a[aria-current] { background-size: 100% 2px; }
+/* the section on screen: underlined, and a little heavier. Each link keeps
+   the width of its heavier self (a hidden copy), so none of them shifts. */
+.links a[aria-current] { font-weight: 650; }
+.links a.hold { justify-items: center; }
+.links .hold-copy { font-weight: 650; }
 .head-act { display: flex; align-items: center; gap: 10px; }
 
-/* the other language, always in its own letters */
-.lang {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 42px; padding: 0 17px;
-  border-radius: 999px;
-  background: var(--white); color: var(--midnight);
-  font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap;
-  transition: background-color .2s var(--ease), color .2s var(--ease);
+/* a call straight from the header, where there is room for the number */
+.head-call {
+  display: none; align-items: center; gap: 8px;
+  min-height: 42px; padding: 0 4px;
+  font-size: 15px; font-weight: 650; text-decoration: none; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.lang[lang="ml"] { padding-top: 2px; font-family: 'Anek Malayalam Button', 'Nirmala UI', 'Kartika', sans-serif; font-size: 16px; }
-.head.is-scrolled .lang { background: var(--ice); }
-.lang:hover, .head.is-scrolled .lang:hover { background: var(--midnight); color: var(--white); }
+.hc-i { flex: none; width: 17px; height: 17px; fill: currentColor; }
+.head-call:hover .hc-t { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+
+/* the other language: a plain link, always in its own letters */
+.lang {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 42px; padding: 0 6px;
+  color: var(--midnight);
+  font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap;
+}
+.lang-i { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.lang[lang="ml"] span { padding-top: 2px; font-family: 'Anek Malayalam Button', 'Nirmala UI', 'Kartika', sans-serif; font-size: 16px; }
+.lang:hover span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 
 .menu-btn {
   display: none; align-items: center; gap: 10px;
@@ -245,9 +269,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   max-height: calc(100vh - var(--head-h)); overflow-y: auto;
   padding: 6px var(--pad) 24px;
   border-top: 1px solid var(--rule);
-  background: inherit;
+  background: var(--ice);
   box-shadow: 0 28px 40px -28px rgb(16 39 77 / .45);
 }
+.head.is-scrolled .menu { background: var(--white); }
+.menu-links a[aria-current] { color: var(--emerald-deep); }
 .menu[hidden] { display: none; }
 .menu-links { display: grid; }
 .menu-links a {
@@ -269,14 +295,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero {
   --roof-w: min(80vw, 128vh, 1300px);
   position: relative; overflow: hidden; overflow: clip;
+  display: flex; flex-direction: column;
   min-height: min(calc(100svh - var(--head-h)), 860px);
   margin-top: -1px; /* no seam under the header */
   overflow-anchor: none; /* the words move as they come in, so the browser mustn't measure its place from them */
   background: var(--ice);
 }
+/* the words, in a column as tall as the hero */
 .hero-text {
   position: relative; z-index: 1;
-  max-width: var(--max); margin-inline: auto;
+  flex: 1 0 auto;
+  display: flex; flex-direction: column; align-items: flex-start;
+  width: 100%; max-width: var(--max); margin-inline: auto;
   padding: clamp(14px, 5.6vh, 60px) var(--pad) clamp(24px, 5vh, 56px);
 }
 .hero-title {
@@ -288,9 +318,27 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero-lede {
   max-width: 22em; margin-top: clamp(12px, 2.8vh, 26px);
   font-size: clamp(17px, 1.45vw, 20px); line-height: 1.5;
-  color: var(--slate); text-wrap: balance;
+  color: var(--ink-2); text-wrap: balance;
 }
-.hero-cta { margin-top: clamp(18px, 4vh, 36px); }
+/* the button, with what it gives right beside it, or under it where there
+   isn't room */
+.hero-act {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px;
+  margin-top: clamp(18px, 4vh, 36px);
+}
+.hero-note {
+  display: flex; align-items: center; gap: 9px;
+  font-size: 17px; font-weight: 650; line-height: 1.3; color: var(--midnight);
+  text-wrap: balance;
+}
+.note-i {
+  flex: none; width: 22px; height: 22px;
+  fill: none; stroke: var(--emerald-deep); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.hero.is-stack .hero-note { flex-basis: 100%; }
+/* Without JavaScript there is no 30-second estimate (the plan shows a short
+   guide instead), so the hero keeps to the headline, the line and the button. */
+html.no-js .hero-note { display: none; }
 .roof {
   position: absolute; right: 0; bottom: 0;
   width: var(--roof-w); aspect-ratio: 2600 / 1314;
@@ -318,8 +366,10 @@ html.is-reduced .roof-glass { display: none; }
 
 /* 8 Plan card --------------------------------------------------------------- */
 
-/* Its own section: the question on the left, the card on the right. */
-.plan-sec { padding-bottom: 0; }
+/* Its own section, on an ice band so that it stands apart from the portal
+   figures above it and the subsidy below it (every section starts on a new
+   band): the question on the left, the card on the right. */
+.plan-sec { background: var(--ice); }
 .plan-grid {
   display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
   gap: clamp(28px, 5vw, 80px); align-items: center;
@@ -334,7 +384,7 @@ html.is-reduced .roof-glass { display: none; }
   box-shadow: 0 0 0 1px rgb(16 39 77 / .07), 0 34px 60px -38px rgb(16 39 77 / .55);
 }
 .plan-in, .plan-res { padding: clamp(20px, 2.3vw, 32px); }
-.plan-in { display: flex; flex-direction: column; justify-content: center; }
+.plan-in { display: flex; flex-direction: column; justify-content: center; container: plan-in / inline-size; }
 .plan-res { display: flex; flex-direction: column; border-left: 1px solid var(--rule); }
 
 .pi-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -385,6 +435,30 @@ html.is-reduced .roof-glass { display: none; }
   box-shadow: 0 1px 4px rgb(16 39 77 / .35);
 }
 
+/* units or rupees, above the field */
+.seg-by { margin-bottom: 16px; }
+.pi-cur { display: none; font-size: 21px; font-weight: 650; color: var(--ink-2); }
+.plan.is-rupees .pi-cur { display: inline; }
+.plan.is-rupees .pi-unit { display: none; }
+.plan.is-rupees .p-num { width: 5.3ch; }
+.pi-hint { margin-top: 6px; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--slate); text-align: right; }
+
+/* bills that many people have, one tap away: four across where the longest
+   one ("₹10,000+" in rupees) fits with room on both sides, two by two where
+   the column is narrower (phones, small tablets and the laptop layout) */
+.chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 16px; }
+@container plan-in (max-width: 333.98px) {
+  .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.chips button {
+  min-width: 0; min-height: 38px; padding: 0 4px;
+  border: 1px solid var(--rule); border-radius: 9px;
+  background: var(--white); color: var(--ink-2);
+  font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: border-color .2s var(--ease), color .2s var(--ease);
+}
+.chips button:hover { border-color: var(--midnight); color: var(--midnight); }
+
 .pi-segs { display: grid; gap: 8px; }
 .seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: var(--ice); }
 .seg button {
@@ -398,8 +472,10 @@ html.is-reduced .roof-glass { display: none; }
 .seg button[aria-pressed="true"] { background: var(--midnight); color: var(--white); }
 
 .plan-out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.po { min-width: 0; padding-bottom: 12px; }
-.po:nth-child(n+3) { padding-top: 12px; padding-bottom: 0; border-top: 1px solid var(--rule); }
+.po { min-width: 0; padding-block: 12px; }
+.po:nth-child(-n+2) { padding-top: 0; }
+.po:nth-last-child(-n+2) { padding-bottom: 0; }
+.po:nth-child(n+3) { border-top: 1px solid var(--rule); }
 .po:nth-child(odd) { padding-right: 14px; border-right: 1px solid var(--rule); }
 .po:nth-child(even) { padding-left: 16px; }
 .po dt { margin-bottom: 2px; font-size: 13px; font-weight: 600; color: var(--slate); }
@@ -409,8 +485,25 @@ html.is-reduced .roof-glass { display: none; }
   font-size: 31px; font-weight: 600; line-height: 1; letter-spacing: -.006em; word-spacing: .07em;
 }
 .po-sub dd { color: var(--emerald); }
-.po-sub.is-none dd { font-family: var(--sans); font-size: 18px; line-height: 1.6; color: var(--slate); }
+/* a business gets no subsidy: said in words, at the size of the words */
+.po-sub.is-none [data-out="sub"], .po-sub .po-none { font-family: var(--sans); font-size: 18px; line-height: 1.6; color: var(--slate); }
 .po-per { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; line-height: 1.35; color: var(--slate); }
+/* what comes off the bill, and what it costs: a full row each, so the
+   longest amounts stay on one line */
+.plan-money { margin-top: 12px; }
+.pm { padding-top: 11px; border-top: 1px solid var(--rule); }
+.pm + .pm { margin-top: 11px; }
+.pm dt { margin-bottom: 2px; font-size: 13px; font-weight: 600; color: var(--slate); }
+.pm-in { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px; }
+.pm-v {
+  font-family: var(--display); font-stretch: var(--display-w);
+  font-size: 21px; font-weight: 600; line-height: 1.2; letter-spacing: -.004em; word-spacing: .07em;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.pm-save .pm-v { color: var(--emerald-deep); }
+.pm-per { font-size: 12.5px; font-weight: 500; line-height: 1.35; color: var(--slate); }
+.pm-per:empty, .po-per:empty { display: none; }
+.pm .is-tick { animation: tick .34s var(--ease-out); }
 .po .is-tick { animation: tick .34s var(--ease-out); }
 @keyframes tick { from { opacity: .2; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
@@ -418,16 +511,32 @@ html.is-reduced .roof-glass { display: none; }
 .plan-nojs { display: none; margin: 4px 0 16px; font-size: 15px; line-height: 1.5; }
 .plan-res .btn { margin-top: auto; }
 
-html.no-js .pi-row, html.no-js .p-range, html.no-js .pi-segs,
-html.no-js .plan-out, html.no-js .plan-note { display: none; }
+html.no-js .pi-row, html.no-js .p-range, html.no-js .pi-segs, html.no-js .seg-by,
+html.no-js .chips, html.no-js .pi-hint,
+html.no-js .plan-out, html.no-js .plan-money, html.no-js .plan-note { display: none; }
 html.no-js .plan-nojs { display: block; }
 
 /* 9 Portal proof ------------------------------------------------------------ */
 
-.proof { max-width: var(--max); margin-inline: auto; padding: 0 var(--pad); }
+.proof { max-width: var(--max); margin-inline: auto; padding: 0 var(--pad) clamp(52px, 5.6vw, 84px); }
+/* The three credentials, each with its mark: PM Surya Ghar's own logo, which
+   the scheme gives its registered vendors to show, unchanged, and the ANERT
+   and MNRE marks United Green supplied. See README.md. */
+.seals { display: flex; flex-wrap: wrap; gap: 10px; padding-top: clamp(30px, 3vw, 44px); }
+.seal {
+  display: flex; align-items: center; gap: 14px;
+  min-height: 60px; padding: 7px 18px 7px 14px;
+  border: 1.5px solid var(--midnight); border-radius: 10px;
+  font-size: 13px; line-height: 1.3; color: var(--ink-2);
+}
+.seal img { flex: none; width: auto; height: 40px; }
+.seal span { display: flex; flex-direction: column; }
+.seal b { font-size: 15px; font-weight: 700; color: var(--midnight); }
+/* on phones the seals fill their rows, so they line up when they wrap */
+@media (max-width: 759.98px) { .seal { flex-grow: 1; } }
 .proof-line {
   display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 6px;
-  padding-top: 26px;
+  padding-top: 24px;
   font-size: 16px; line-height: 1.4;
 }
 .proof-k { margin-right: 22px; font-weight: 650; }
@@ -442,6 +551,29 @@ html.no-js .plan-nojs { display: block; }
 .sec-head { max-width: 780px; margin-bottom: clamp(36px, 4.6vw, 64px); }
 
 /* 11 Subsidy, chart --------------------------------------------------------- */
+
+/* the last date and the portal's two time limits, ahead of everything else */
+.deadline {
+  display: grid; grid-template-columns: auto minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 18px clamp(24px, 3.6vw, 56px); align-items: start;
+  margin-bottom: clamp(36px, 4.6vw, 64px);
+  padding: clamp(22px, 2.4vw, 30px) clamp(22px, 2.8vw, 38px);
+  border-radius: 18px;
+  background: var(--ice);
+}
+.dl-date { display: grid; gap: 4px; }
+.dl-k { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ink-2); }
+.dl-date b {
+  font-family: var(--display); font-stretch: var(--display-w);
+  font-size: clamp(27px, 2.4vw, 34px); font-weight: 600; line-height: 1.08; letter-spacing: -.01em; word-spacing: .05em;
+  color: var(--midnight); white-space: nowrap;
+}
+.dl-text { font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+.dl-rules li { display: flex; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px solid rgb(16 39 77 / .16); }
+.dl-rules li:first-child { padding-top: 0; border-top: 0; }
+.dl-rules b { flex: none; min-width: 4.3em; font-size: 17px; font-weight: 700; color: var(--midnight); font-variant-numeric: tabular-nums; }
+.dl-rules span { font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.dl-fine { margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
 
 .sub-grid {
   display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -499,6 +631,15 @@ html.no-js .plan-nojs { display: block; }
 .sub-block + .sub-block { margin-top: 40px; }
 .sub-block .h3 { margin-bottom: 10px; }
 .sub-block p { color: var(--ink-2); }
+/* the loan worked out for the visitor's own plan */
+.sub-block .emi {
+  margin-top: 14px; padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--rule);
+  font-size: 15.5px; font-weight: 600; line-height: 1.5; color: var(--midnight);
+}
+.sub-block .emi.is-empty { visibility: hidden; }
 .ticks li { position: relative; padding: 12px 0 12px 32px; border-top: 1px solid var(--rule); line-height: 1.45; }
 .ticks li:last-child { border-bottom: 1px solid var(--rule); }
 .ticks li::before {
@@ -517,20 +658,26 @@ html.no-js .plan-nojs { display: block; }
   column-gap: clamp(32px, 6vw, 96px);
   max-width: none; margin-bottom: 0;
 }
-.kerala .eyebrow { grid-column: 1 / -1; }
-.kerala .lede { align-self: end; margin-top: 0; color: var(--soft); }
+.kerala-side { align-self: end; }
+.kerala .lede { margin-top: 0; color: var(--soft); }
+.kerala-care {
+  max-width: 36em; margin-top: 18px; padding-left: 16px;
+  border-left: 2px solid var(--coral);
+  font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--white);
+}
 
-/* coast lowest, high ranges highest */
+/* coast lowest, high ranges highest; square, so the landscapes don't take
+   more of the page than the words about the work */
 .regions {
   display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
   column-gap: clamp(20px, 2.6vw, 36px); align-items: start;
   margin-top: clamp(44px, 5vw, 72px);
 }
-.r-coast { margin-top: clamp(64px, 9vw, 132px); }
-.r-mid { margin-top: clamp(32px, 4.5vw, 66px); }
+.r-coast { margin-top: clamp(44px, 6vw, 88px); }
+.r-mid { margin-top: clamp(22px, 3vw, 44px); }
 .region-ph {
   position: relative; overflow: hidden;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
   border-radius: var(--photo-r);
   background: var(--ink-2);
 }
@@ -560,23 +707,40 @@ html.no-js .plan-nojs { display: block; }
 .sys-main .sec-head { margin-bottom: 28px; }
 
 .cut { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 18px; }
+/* a real switch: the supply's name, the switch, and what it is set to */
 .cut-btn {
   display: inline-flex; align-items: center; gap: 12px;
-  min-height: 46px; padding: 0 18px 0 8px;
+  min-height: 50px; padding: 0 20px 0 18px;
   border: 1.5px solid var(--midnight); border-radius: 999px;
   background: var(--white); color: var(--midnight);
   font-size: 15px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 8px 18px -12px rgb(16 39 77 / .55);
+  transition: box-shadow .2s var(--ease);
 }
-.cut-track { position: relative; width: 44px; height: 28px; border-radius: 14px; background: var(--ice); transition: background-color .25s var(--ease); }
+.cut-btn:hover { box-shadow: 0 0 0 4px var(--ice), 0 8px 18px -12px rgb(16 39 77 / .55); }
+.cut-track {
+  position: relative; flex: none;
+  width: 48px; height: 28px; border-radius: 14px;
+  background: var(--emerald-deep);
+  transition: background-color .25s var(--ease);
+}
 .cut-track i {
-  position: absolute; top: 4px; left: 4px;
+  position: absolute; top: 4px; left: 24px;
   width: 20px; height: 20px; border-radius: 50%;
-  background: var(--midnight);
-  transition: left .25s var(--ease), background-color .25s var(--ease);
+  background: var(--white);
+  box-shadow: 0 1px 3px rgb(16 39 77 / .4);
+  transition: left .25s var(--ease);
 }
-.cut-btn[aria-pressed="true"] .cut-track { background: var(--coral); }
-.cut-btn[aria-pressed="true"] .cut-track i { left: 20px; background: var(--white); }
-.cut-say { flex: 1 1 260px; display: flex; align-items: center; min-height: 2.9em; font-size: 15px; line-height: 1.45; color: var(--slate); }
+.cut-btn[aria-checked="false"] .cut-track { background: var(--coral); }
+.cut-btn[aria-checked="false"] .cut-track i { left: 4px; }
+/* both words share one place, so the switch keeps its width */
+.cut-v { display: inline-grid; font-weight: 700; }
+.cut-v > span { grid-area: 1 / 1; }
+.cut-on { color: var(--emerald-deep); }
+.cut-off { color: var(--coral-deep); visibility: hidden; }
+.cut-btn[aria-checked="false"] .cut-on { visibility: hidden; }
+.cut-btn[aria-checked="false"] .cut-off { visibility: visible; }
+.cut-say { flex: 1 1 260px; display: grid; align-items: center; min-height: 2.9em; font-size: 15px; line-height: 1.45; color: var(--slate); }
 html.no-js .cut { display: none; }
 
 .sys-table { border-top: 2px solid var(--midnight); }
@@ -606,8 +770,99 @@ html.no-js .cut { display: none; }
 html.no-js .st-state { display: none; }
 .sys-table.is-cut .st-cutrow { background: var(--ice); box-shadow: -12px 0 0 var(--ice), 12px 0 0 var(--ice); }
 .sys-table.is-cut .st-cutrow .st-c { font-weight: 600; }
+.st-t .hold-copy { font-weight: 600; }
 .sys-more { max-width: 62ch; margin-top: 24px; font-size: 15.5px; line-height: 1.55; color: var(--slate); }
 .sys-more .text-link { color: var(--midnight); }
+
+/* the panel-by-panel option, for roofs that palms or buildings shade */
+.micro { margin-top: 36px; padding: 22px 26px 24px; border-radius: 16px; background: var(--ice); }
+.micro .h3 { margin-bottom: 8px; }
+.micro p { max-width: 64ch; font-size: 16px; color: var(--ink-2); }
+
+/* the makes, as a spec sheet under the table */
+.kit { margin-top: clamp(64px, 7vw, 104px); }
+.kit-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 28px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--midnight);
+}
+.kit-title, .clients-title {
+  font-family: var(--display); font-stretch: var(--display-w); font-weight: 600;
+  font-size: clamp(24px, 2.2vw, 31px); line-height: 1.15;
+  letter-spacing: -.006em; word-spacing: .07em;
+}
+.kit-lede { font-size: 16px; color: var(--slate); }
+.kit-g {
+  display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 6px clamp(20px, 3vw, 44px); align-items: baseline;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.kit-k { font-size: 15px; font-weight: 650; line-height: 1.4; }
+/* The makers' own logos, drawn in one colour (the navy of the text) so that
+   ten different brand colours don't fight the page. Each is sized to take
+   about the same space whatever its shape; the sizes are the width and
+   height in index.html (the width sets the size; the height follows the
+   file's own shape). Every logo sits in a row 36px tall whose middle
+   lines up with the first line of the words beside it, with wide gaps so
+   the names don't crowd each other. */
+.kit-logos {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 18px 52px;
+  align-self: start; margin-top: -7px;
+}
+.kit-logos li { display: flex; align-items: center; height: 36px; }
+.kit-w { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.kit-note { max-width: 84ch; margin-top: 16px; font-size: 14px; line-height: 1.5; color: var(--slate); }
+
+/* the other things we fit: one panel, four parts, each with its own question */
+.more { margin-top: clamp(56px, 6vw, 88px); }
+.more .kit-title { margin-bottom: 18px; }
+.more-list {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-radius: 18px;
+  background: var(--white);
+  box-shadow: 0 0 0 1px rgb(16 39 77 / .08), 0 24px 48px -40px rgb(16 39 77 / .5);
+}
+.more-i { display: flex; flex-direction: column; padding: 24px 24px 26px; }
+.more-i + .more-i { border-left: 1px solid var(--rule); }
+.more-t { font-size: 18px; font-weight: 650; line-height: 1.3; }
+.more-i p { margin: 8px 0 16px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.more-i .text-link { margin-top: auto; align-self: flex-start; font-size: 15px; color: var(--emerald-deep); }
+
+/* 13b For businesses -------------------------------------------------------- */
+
+.biz { background: var(--midnight); color: var(--white); }
+.biz-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 clamp(36px, 6vw, 96px); align-items: start;
+}
+.biz .sec-head { margin-bottom: 0; }
+.biz .lede { color: var(--soft); }
+.ticks-d li { border-color: var(--rule-d); }
+.ticks-d li:last-child { border-bottom-color: var(--rule-d); }
+.ticks-d li::before { border-color: var(--rule-e); }
+.biz-note { max-width: 40em; margin-top: 22px; font-size: 16px; line-height: 1.55; color: var(--soft); }
+.biz-btn { margin-top: 26px; }
+.biz-btn:hover { background: var(--ice); color: var(--midnight); }
+/* The places we have worked, as a directory across the full width: each
+   name with what the place is and where. The resorts fill the first column,
+   the school, hospital and park the second, lined up with the two columns
+   above. One column on phones. */
+.clients { grid-column: 1 / -1; margin-top: clamp(64px, 7vw, 104px); }
+.clients-title { padding-bottom: 16px; border-bottom: 2px solid var(--ice); }
+.clients-list {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(4, auto); grid-auto-flow: column;
+  column-gap: clamp(36px, 6vw, 96px);
+}
+.clients-list li { padding: 18px 0 19px; border-bottom: 1px solid var(--rule-d); }
+.cl-n {
+  display: block;
+  font-family: var(--display); font-stretch: var(--display-w); font-weight: 600;
+  font-size: clamp(19px, 1.55vw, 22px); line-height: 1.3;
+  letter-spacing: -.006em; word-spacing: .07em;
+}
+.cl-w { display: block; margin-top: 4px; font-size: 15px; line-height: 1.45; color: var(--soft); }
 
 /* 14 How it works ----------------------------------------------------------- */
 
@@ -619,7 +874,10 @@ html.no-js .st-state { display: none; }
 .steps-head { position: sticky; top: calc(var(--head-h) + 32px); margin-bottom: 0; }
 .steps .lede { color: var(--ink-2); }
 
-.tl { --p: 0; position: relative; }
+/* the numbers come from the list itself, so they are only read once */
+.tl { --p: 0; position: relative; counter-reset: step; }
+.tl-step { counter-increment: step; }
+.tl-n::before { content: counter(step); }
 .tl::before, .tl::after { content: ""; position: absolute; left: 22px; top: 22px; width: 2px; margin-left: -1px; }
 .tl::before { bottom: 22px; background: var(--line); }
 .tl::after { height: calc((100% - 44px) * var(--p)); background: var(--emerald-deep); }
@@ -644,13 +902,15 @@ html.no-js .st-state { display: none; }
 .tl-step p { max-width: 54ch; color: var(--ink-2); }
 .tl-wait .tl-n { border-color: var(--coral-deep); }
 .tl-wait.is-past .tl-n { border-color: var(--coral); background: var(--coral); color: var(--midnight); }
+/* how long each step takes, on a level with its number */
 .tl-step .tl-tag {
-  display: inline-block; margin: 4px 0 2px; padding: 3px 10px;
+  display: inline-block; margin: 9px 0 10px; padding: 3px 10px;
   border-radius: 4px;
-  background: var(--white); color: var(--coral-deep);
-  font-size: 13px; font-weight: 650;
+  background: var(--white); color: var(--emerald-deep);
+  font-size: 13px; font-weight: 650; line-height: 1.6;
 }
-.tl-wait .tl-tag + .h3 { padding-top: 4px; }
+.tl-wait .tl-tag { color: var(--coral-deep); }
+.tl-tag + .h3 { padding-top: 0; }
 
 /* 15 Questions -------------------------------------------------------------- */
 
@@ -717,11 +977,10 @@ html.no-js .st-state { display: none; }
 }
 .form-title { font-family: var(--display); font-stretch: var(--display-w); font-size: 28px; font-weight: 600; line-height: 1.1; letter-spacing: -.006em; word-spacing: .07em; }
 .af-lead { margin: 6px 0 22px; font-size: 15px; color: var(--slate); }
-.af-nojs { display: none; }
-.af-nojs .text-link { color: var(--emerald-deep); }
-/* without scripts the form cannot open WhatsApp, so it points to the phone instead */
-html.no-js .af-nojs { display: block; margin-bottom: 4px; }
-html.no-js .ask-form > :not(.form-title):not(.af-nojs) { display: none; }
+/* without scripts the form cannot open WhatsApp, so it steps aside and the
+   numbers beside it do the work */
+html.no-js .ask-form { display: none; }
+html.no-js .contact-grid { grid-template-columns: minmax(0, 1fr); }
 .field { margin-bottom: 16px; }
 .field label { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; }
 .opt { font-weight: 400; color: var(--slate); }
@@ -757,25 +1016,54 @@ html.no-js .ask-form > :not(.form-title):not(.af-nojs) { display: none; }
 
 /* 17 Footer ------------------------------------------------------------------ */
 
-/* pulled up a pixel so no light seam shows where the two dark bands meet */
-.foot { position: relative; margin-top: -1px; padding-bottom: 28px; background: var(--midnight); color: var(--soft); font-size: 15px; line-height: 1.6; }
+/* A full footer for a long page: who we are, the page's sections again, what
+   we do, and how to find us, then the outside links and the legal line. Sized
+   to the footer research in the README: about 600px tall on a laptop (the
+   range is 400 to 600, and 800 or more is too big), and one to one and a half
+   screens on a phone, with 16px links on rows a finger can hit. The band's
+   dark blue sets it apart from the green contact band above it. */
+.foot { position: relative; margin-top: -1px; padding-bottom: 32px; background: var(--midnight); color: var(--soft); font-size: 16px; line-height: 1.55; }
 .foot-grid {
-  display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
-  gap: 32px;
-  padding-top: 72px; padding-bottom: 44px;
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .95fr) minmax(0, 1.05fr) minmax(0, 1.25fr);
+  gap: 40px clamp(28px, 3.4vw, 56px);
+  padding-top: clamp(60px, 6vw, 84px); padding-bottom: clamp(40px, 4vw, 52px);
 }
-.foot-logo { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 650; color: var(--white); }
-.foot-logo img { width: 40px; height: 40px; }
-.foot-tag { margin-top: 12px; font-family: var(--display); font-stretch: var(--display-w); font-size: 22px; font-weight: 600; color: var(--coral); letter-spacing: -.006em; word-spacing: .07em; }
-.foot-h { margin-bottom: 8px; font-size: 14px; font-weight: 650; color: var(--white); }
-.foot-col p + p { margin-top: 10px; }
+.foot-logo { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 650; line-height: 1.2; color: var(--white); }
+.foot-logo img { width: 44px; height: 44px; }
+.foot-tag {
+  margin-top: 14px;
+  font-family: var(--display); font-stretch: var(--display-w); font-size: 24px; font-weight: 600; line-height: 1.2;
+  color: var(--coral); letter-spacing: -.006em; word-spacing: .07em;
+}
+/* the columns are narrow, so lines are evened out and no line ends with one word alone */
+.foot p { text-wrap: pretty; }
+.foot-about { max-width: 34em; margin-top: 16px; }
+.foot-cred { max-width: 34em; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--white); }
+.foot-h { margin-bottom: 10px; font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--white); }
+.foot-links a { display: inline-block; padding: 5px 0; }
+.foot-visit address { font-style: normal; }
+.foot-visit p + p, .foot-visit address + p { margin-top: 14px; }
+.foot-visit address a { display: inline-block; padding: 2px 0; }
 .foot a { color: var(--white); text-decoration: none; }
-.foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.foot a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.foot-out-list {
+  display: flex; flex-wrap: wrap; gap: 4px clamp(24px, 3vw, 40px);
+  padding: 14px 0;
+  border-top: 1px solid var(--rule-d); border-bottom: 1px solid var(--rule-d);
+}
+.foot-out-list a { display: inline-block; padding: 7px 0; font-size: 15px; font-weight: 600; }
 .foot-base {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px;
+  padding-top: 18px;
   font-size: 14px;
 }
 .foot-base p { max-width: 70ch; }
+.to-top { display: inline-block; padding: 6px 0; font-weight: 600; }
+/* on touch screens every link gets a full finger-sized row */
+@media (pointer: coarse) {
+  .foot-links a, .foot-out-list a, .to-top { padding-block: 10px; }
+  .foot-visit address a { padding-block: 9px; }
+}
 
 /* 18 Plan dock ---------------------------------------------------------------- */
 
@@ -838,10 +1126,11 @@ html:not(.is-reduced):not(.is-arrived) .roof-glass i { animation: glint 2s cubic
 html:not(.is-reduced):not(.is-arrived) .hero-title span { animation: line-up 1.2s cubic-bezier(.25, .75, .25, 1) backwards; }
 html:not(.is-reduced):not(.is-arrived) .hero-title span + span { animation-delay: .16s; }
 html.js:not(.is-lit) .roof, html.js:not(.is-lit) .roof-img, html.js:not(.is-lit) .roof-sun, html.js:not(.is-lit) .roof-glass i,
-html.js:not(.is-go) .hero-title, html.js:not(.is-go) .hero-title span, html.js:not(.is-go) .hero-lede, html.js:not(.is-go) .hero-cta { animation-play-state: paused !important; }
+html.js:not(.is-go) .hero-title, html.js:not(.is-go) .hero-title span, html.js:not(.is-go) .hero-lede, html.js:not(.is-go) .hero-cta,
+html.js:not(.is-go) .hero-note { animation-play-state: paused !important; }
 /* where the headline wraps by itself, it is uncovered from the top down */
 @keyframes uncover { from { transform: translateY(18px); clip-path: inset(-5% -5% 100% -5%); } to { transform: none; clip-path: inset(-5% -5% -10% -5%); } }
-@media (max-width: 759px) and (min-height: 501px), (max-width: 759px) and (orientation: portrait) {
+@media (max-width: 759.98px) and (min-height: 501px), (max-width: 759.98px) and (orientation: portrait) {
   html:not(.is-reduced):not(.is-arrived) .hero-title span { animation: none; }
   html:not(.is-reduced):not(.is-arrived) .hero-title { animation: uncover 1.3s cubic-bezier(.3, .5, .25, 1) backwards; }
 }
@@ -850,7 +1139,9 @@ html.js:not(.is-go) .hero-title, html.js:not(.is-go) .hero-title span, html.js:n
   html[lang="ml"]:not(.is-reduced):not(.is-arrived) .hero-title { animation: uncover 1.3s cubic-bezier(.3, .5, .25, 1) backwards; }
 }
 html:not(.is-reduced):not(.is-arrived) .hero-lede { animation: rise 1.1s var(--ease-out) .45s both; }
-html:not(.is-reduced):not(.is-arrived) .hero-cta { animation: rise 1.1s var(--ease-out) .6s both; }
+/* the free estimate comes in with the button */
+html:not(.is-reduced):not(.is-arrived) .hero-cta,
+html:not(.is-reduced):not(.is-arrived) .hero-note { animation: rise 1.1s var(--ease-out) .6s both; }
 
 html.js:not(.is-reduced) .chart .ch-svg { clip-path: inset(-10px 100% -10px -10px); transition: clip-path 1.6s var(--ease) .1s; }
 html.js:not(.is-reduced) .chart.is-seen .ch-svg { clip-path: inset(-10px -10px -10px -10px); }
@@ -884,39 +1175,87 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
 
 /* 20 Smaller screens ---------------------------------------------------------- */
 
-@media (max-width: 1279px) {
+@media (max-width: 1279.98px) {
   .links { gap: 24px; }
   .head-in { gap: 22px; }
+}
+/* the narrowest windows that still show the links: everything on one line */
+@media (min-width: 1100px) {
+  .logo-name, .links a, .head-wa { white-space: nowrap; }
+}
+@media (min-width: 1100px) and (max-width: 1199.98px) {
+  .links { gap: 18px; }
+  .head-in { gap: 16px; }
+  .head-act { gap: 6px; }
+}
+
+/* The phone number in the header: in full where there is room for it, and
+   as its handset elsewhere (the number is still its name for screen readers). */
+@media (min-width: 760px) {
+  .head-call { display: inline-flex; justify-content: center; width: 42px; padding: 0; }
+  .hc-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .hc-i { width: 19px; height: 19px; }
+}
+@media (min-width: 1360px) {
+  .head-call { width: auto; padding: 0 4px; }
+  .hc-t { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .hc-i { width: 17px; height: 17px; }
 }
 
 /* Tablets and small laptops: the portal line's label sits above its facts,
    and the plan card gets the full width. */
-@media (max-width: 1199px) {
+@media (max-width: 1199.98px) {
   .plan-grid { grid-template-columns: minmax(0, 1fr); }
   .proof-k { flex-basis: 100%; margin-right: 0; }
+  /* the deadline: the date beside its line, the two time limits side by side below */
+  .deadline { grid-template-columns: auto minmax(0, 1fr); }
+  .dl-side { grid-column: 1 / -1; }
+  .dl-rules { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px clamp(24px, 4vw, 48px); }
+  .dl-rules li, .dl-rules li:first-child { padding: 0; border-top: 0; }
+}
+
+/* Below 1100px (tablets, where the menu button takes over) the footer goes
+   two by two: the company and the page's sections, then what we do and how to
+   find us. Every link stays on one line in both languages. */
+@media (max-width: 1099.98px) {
+  .foot-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 
 /* The links fold into the menu. */
-@media (max-width: 1099px) {
+@media (max-width: 1099.98px) {
   .links { display: none; }
   .menu-btn { display: inline-flex; }
   /* without scripts the menu cannot open, so the button stays away */
   html.no-js .menu-btn { display: none; }
-  .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .more-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .more-i:nth-child(3) { border-left: 0; }
+  .more-i:nth-child(n+3) { border-top: 1px solid var(--rule); }
 }
 
-/* Tall tablets: a bigger headline and roof in a hero shorter than the screen. */
+/* Tall tablets: as on phones, the words and then the roof below them, so
+   the words never sit on the tiles, with a bigger headline. */
 @media (min-width: 760px) and (orientation: portrait) {
-  .hero { --roof-w: 118vw; min-height: min(calc(100svh - var(--head-h)), 98vw); }
+  .hero { --roof-w: 118vw; min-height: 0; padding-bottom: calc(var(--roof-w) / 1.978); }
   .hero-title { font-size: min(8.77vw, 100px); }
   .roof { right: -12vw; }
 }
 
+/* Windows 960 to 1200 wide: each group's label above its logos, as on
+   tablets, so the logos keep their room. */
+@media (min-width: 960px) and (max-width: 1199.98px) and (orientation: landscape) {
+  .kit-g { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .kit-k { grid-column: 1 / -1; }
+}
+
 /* Tall tablets and narrow windows: one column for most sections. */
-@media (max-width: 959px), (orientation: portrait) and (max-width: 1199px) {
+@media (max-width: 959.98px), (orientation: portrait) and (max-width: 1199.98px) {
   .sub-grid { grid-template-columns: minmax(0, 1fr); }
   .kerala .sec-head { grid-template-columns: minmax(0, 1fr); }
-  .kerala .lede { margin-top: 18px; }
+  .kerala-side { margin-top: 18px; }
+  .biz-grid { grid-template-columns: minmax(0, 1fr); }
+  .biz-main { margin-top: 32px; }
+  .kit-g { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .kit-k { grid-column: 1 / -1; }
   .regions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 40px; }
   .r-coast { grid-column: 1 / -1; margin-top: 0; }
   .r-coast .region-ph { aspect-ratio: 16 / 9; }
@@ -931,7 +1270,7 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
 }
 
 /* Phones */
-@media (max-width: 759px) {
+@media (max-width: 759.98px) {
   :root { --head-h: 64px; }
   body { font-size: 16.5px; }
   .head-in { gap: 12px; }
@@ -942,7 +1281,7 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
   /* the words, then the roof filling what is left of the first screen and
      running off both sides */
   .hero {
-    --roof-w: clamp(150vw, (100svh - 270px - 41.4vw) * 1.978, 190vw);
+    --roof-w: clamp(150vw, (100svh - 300px - 41.4vw) * 1.978, 190vw);
     min-height: 0;
     padding-bottom: calc(var(--roof-w) / 1.978);
   }
@@ -950,8 +1289,14 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
   .hero-title { font-size: clamp(38px, 12.2vw, 64px); text-wrap: balance; }
   .hero-title span { display: inline; }
   .hero-lede { margin-top: 14px; }
-  .hero-cta { margin-top: 20px; }
+  .hero-act { margin-top: 20px; column-gap: 20px; }
+  .hero-note { font-size: 16px; }
   .roof { right: calc(var(--roof-w) * -.21); }
+
+  .seals { gap: 8px; padding-top: 24px; }
+  .seal { min-height: 52px; gap: 12px; padding: 5px 12px 5px 11px; font-size: 12.5px; }
+  .seal b { font-size: 14px; }
+  .seal img { height: 34px; }
 
   .plan { grid-template-columns: minmax(0, 1fr); margin-inline: -6px; }
   .plan-res { border-left: 0; border-top: 1px solid var(--rule); }
@@ -963,6 +1308,10 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
   .proof-k + .proof-i { padding-left: 14px; border-left: 2px solid var(--emerald); }
 
   .h2 { font-size: clamp(29px, 8.6vw, 40px); }
+  .deadline { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-inline: -6px; padding: 20px 18px 18px; }
+  .dl-rules { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .dl-rules li { padding: 9px 0; border-top: 1px solid rgb(16 39 77 / .16); }
+  .dl-rules li:first-child { padding-top: 0; border-top: 0; }
   .chart { padding: 20px 16px 18px; border-radius: 18px; }
   .ch-read { margin-left: 0; font-size: 17px; }
   .ch-plot, .ch-x { margin-left: 68px; margin-right: 4px; }
@@ -980,6 +1329,17 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
   .region figcaption { margin-top: 14px; }
 
   .sys-photo { aspect-ratio: 4 / 3; }
+  .cut-btn { padding: 0 16px 0 14px; }
+  .micro { margin-top: 30px; padding: 18px 18px 20px; }
+  .clients-list { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
+  .clients-list li { padding: 16px 0 17px; }
+  .kit-g { display: block; padding: 20px 0; }
+  .kit-k { margin-bottom: 4px; font-size: 14px; color: var(--ink-2); }
+  .kit-logos { margin-top: 0; gap: 14px 36px; }
+  .kit-w { margin-top: 6px; }
+  .more-list { grid-template-columns: minmax(0, 1fr); margin-inline: -6px; }
+  .more-i { padding: 20px 20px 22px; }
+  .more-i + .more-i { border-left: 0; border-top: 1px solid var(--rule); }
   .st-row { display: block; padding: 14px 0; }
   .st-row .st-k { display: block; margin-bottom: 8px; font-size: 16px; }
   .st-c { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 3px 0; font-size: 15px; }
@@ -1008,7 +1368,21 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
 
   .ch-t { font-size: clamp(18px, 5.3vw, 22px); }
   .ask-form { margin-inline: -6px; border-radius: 18px; }
-  .foot-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-top: 44px; }
+  /* One column on a phone: the company, the page's sections in two short
+     columns, then how to find us. The services list stays on wider screens
+     only (the company line above names the same services), which keeps the
+     footer to about one and a half phone screens. */
+  .foot-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 56px; padding-bottom: 40px; }
+  .foot-do { display: none; }
+  /* read across, then down: the page's order, and the longest name shares
+     its column with short ones, so a 360px phone fits every name on one line */
+  .foot-nav .foot-links {
+    display: grid; grid-template-columns: repeat(2, minmax(0, max-content));
+    column-gap: clamp(20px, 6vw, 48px);
+  }
+  .foot-tag { font-size: 22px; }
+  .foot-links a { font-size: 15.5px; }
+  .foot-base { flex-direction: column; align-items: flex-start; }
 
   .dock {
     left: 10px; right: 10px; bottom: 10px;
@@ -1026,17 +1400,22 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
   .dock-wa { min-height: 46px; padding: 0 18px; }
 }
 
-@media (max-width: 519px) {
+@media (max-width: 519.98px) {
   .logo-name { max-width: 7.6em; font-size: 14.5px; line-height: 1.1; }
 }
 
-@media (max-width: 479px) {
+@media (max-width: 479.98px) {
   .po-kw dd, .po-sub dd { font-size: clamp(25px, 7.2vw, 31px); }
   .pi-segs { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Up to 640px the labels "WhatsApp us" and "Menu" don't fit beside the name
+   on one line, so WhatsApp and the menu show as their marks alone (their
+   names are still read out), leaving room for the language button. */
+@media (max-width: 639.98px) {
   .head-in { gap: 10px; }
   .head-act { gap: 7px; }
   .lang { padding-inline: 13px; }
-  /* WhatsApp by its own mark, to leave room for the language button */
   .head-wa { width: 44px; padding: 0; }
   .hw-i { display: block; }
   .hw-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
@@ -1044,11 +1423,11 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
   .menu-btn { width: 44px; padding: 0; justify-content: center; }
 }
 
-@media (max-width: 349px) {
+@media (max-width: 359.98px) {
   .head-wa { display: none; } /* it is in the plan bar and the contact section */
 }
 
-@media (max-width: 359px) {
+@media (max-width: 359.98px) {
   .plan-in, .plan-res { padding: 16px; }
   .po:nth-child(odd) { padding-right: 10px; }
   .po:nth-child(even) { padding-left: 12px; }
@@ -1057,7 +1436,7 @@ html.is-still *, html.is-still *::before, html.is-still *::after { transition: n
 
 /* Phones held sideways: a slimmer header and headline keep the button on the
    short screen, and the roof sits beside the words again. */
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500.98px) {
   :root { --head-h: 56px; }
   .hero { --roof-w: min(52vw, 122vh); min-height: calc(100svh - var(--head-h)); padding-bottom: 0; }
   .hero-text { padding-top: 14px; }
@@ -1088,11 +1467,48 @@ html[lang="ml"] .tl-step .h3 { padding-top: 5px; font-size: 21px; line-height: 1
 html[lang="ml"] .qa summary { font-size: clamp(17px, 1.4vw, 20px); line-height: 1.45; }
 html[lang="ml"] .form-title { font-size: 24px; line-height: 1.35; }
 html[lang="ml"] .foot-tag { font-size: 19px; line-height: 1.4; }
+/* the Malayalam service names and address lines are longer, so those columns
+   get more room, and every footer link stays on one line */
+@media (min-width: 1100px) {
+  html[lang="ml"] .foot-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, .85fr) minmax(0, 1.25fr) minmax(0, 1.25fr); }
+}
+/* Below 1280px there isn't room for every line in four columns. The company
+   line and the links keep one line each: the page's sections and the services
+   take the width of their longest link, and the address, which reads well
+   over one more line, takes what is left. */
+@media (min-width: 1100px) and (max-width: 1279.98px) {
+  html[lang="ml"] .foot-grid { grid-template-columns: minmax(246px, 1fr) max-content max-content minmax(0, 1fr); column-gap: 28px; }
+}
+/* On the smallest phones (under 340px) "your solar plan" in Malayalam and its
+   neighbour don't fit side by side at the usual size, so the page's sections
+   are set a little smaller there, still larger than the footer's small print */
+@media (max-width: 339.98px) {
+  html[lang="ml"] .foot-nav .foot-links a { font-size: 14.5px; }
+}
 html[lang="ml"] .dock-plan b { font-size: 19px; line-height: 1.2; }
+
+/* The header's links and WhatsApp label are longer in Malayalam, so the row
+   keeps room around the company's name in other ways: the phone shows as its
+   handset at every width, the gaps stay narrow up to 1280px, and below 1180px
+   WhatsApp is its mark alone. The number and the label are still read out. */
+@media (min-width: 1360px) {
+  html[lang="ml"] .head-call { width: 42px; padding: 0; }
+  html[lang="ml"] .hc-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  html[lang="ml"] .hc-i { width: 19px; height: 19px; }
+}
+@media (min-width: 1100px) and (max-width: 1279.98px) {
+  html[lang="ml"] .links { gap: 18px; }
+  html[lang="ml"] .head-in { gap: 16px; }
+  html[lang="ml"] .head-act { gap: 6px; }
+}
+@media (min-width: 1100px) and (max-width: 1179.98px) {
+  html[lang="ml"] .head-wa { width: 44px; padding: 0; }
+  html[lang="ml"] .hw-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+}
 
 /* the calculator: the longer label gets its own line, and the unit is smaller
    than its figure */
-html[lang="ml"] .pi-row { display: grid; gap: 8px; }
+html.js[lang="ml"] .pi-row { display: grid; gap: 8px; }
 html[lang="ml"] .pi-num { padding-inline: 14px; }
 html[lang="ml"] .p-num { flex: 1; width: auto; min-width: 0; text-align: left; }
 html[lang="ml"] .plan-res .btn { padding-inline: 10px; }
@@ -1100,7 +1516,11 @@ html[lang="ml"] .plan-grid .h2 { font-size: clamp(28px, 2.6vw, 38px); }
 html[lang="ml"] .po-u { font-size: .52em; }
 html[lang="ml"] .po dd { line-height: 1.35; }
 html[lang="ml"] .po-kw dd, html[lang="ml"] .po-sub dd { line-height: 1; }
-html[lang="ml"] .po-sub.is-none dd { line-height: 1.6; }
+html[lang="ml"] .po-sub.is-none [data-out="sub"], html[lang="ml"] .po-sub .po-none { line-height: 1.6; }
+/* "Planned on site" is three long words in Malayalam: let it break between
+   them on the narrowest phones instead of running past the card. Figures
+   such as ₹60,000–80,000 still fit on one line. */
+html[lang="ml"] .pm-v { white-space: normal; }
 
 /* the second line of the headline is longer, so the roof stays a little lower */
 @media (min-width: 760px) and (min-height: 501px) and (orientation: landscape) {
@@ -1112,7 +1532,7 @@ html[lang="ml"] .po-sub.is-none dd { line-height: 1.6; }
   html[lang="ml"] .hero-title { font-size: min(6.5vw, 72px); text-wrap: balance; }
   html[lang="ml"] .hero-title span { display: inline; }
 }
-@media (max-width: 759px) {
+@media (max-width: 759.98px) {
   html[lang="ml"] .hero-title { font-size: clamp(22px, 7.15vw, 46px); line-height: 1.28; }
   html[lang="ml"] .h2, html[lang="ml"] .plan-grid .h2 { font-size: clamp(24px, 7vw, 34px); }
   html[lang="ml"] .st-c { grid-template-columns: 88px minmax(0, 1fr); }
@@ -1121,7 +1541,7 @@ html[lang="ml"] .po-sub.is-none dd { line-height: 1.6; }
   html[lang="ml"] .qa summary { font-size: 17.5px; }
 }
 /* the portal's facts under each other, as on phones */
-@media (min-width: 760px) and (max-width: 959px) {
+@media (min-width: 760px) and (max-width: 959.98px) {
   html[lang="ml"] .proof-line { display: block; }
   html[lang="ml"] .proof-k { margin-bottom: 6px; }
   html[lang="ml"] .proof-k, html[lang="ml"] .proof-i { display: block; }
@@ -1129,33 +1549,33 @@ html[lang="ml"] .po-sub.is-none dd { line-height: 1.6; }
   html[lang="ml"] .proof-i + .proof-i { margin-top: 6px; }
 }
 /* or beside each other, with the label above them */
-@media (min-width: 1200px) and (max-width: 1359px) {
+@media (min-width: 1200px) and (max-width: 1359.98px) {
   html[lang="ml"] .proof-k { flex-basis: 100%; margin-right: 0; }
 }
-@media (min-width: 960px) and (max-width: 1023px) {
+@media (min-width: 960px) and (max-width: 1023.98px) {
   html[lang="ml"] .sys-table { --cell: 12.75px; }
 }
-@media (min-width: 760px) and (max-width: 1239px) {
+@media (min-width: 760px) and (max-width: 1239.98px) {
   html[lang="ml"] .st-row { column-gap: 12px; }
   html[lang="ml"] .st-k, html[lang="ml"] .st-c { font-size: var(--cell, 13.5px); }
 }
-@media (max-width: 429px) {
+@media (max-width: 429.98px) {
   html[lang="ml"] .dock { gap: 10px; padding-left: 14px; }
   html[lang="ml"] .dock-plan b { font-size: 17px; }
   html[lang="ml"] .dock-plan span { font-size: 12.5px; }
   html[lang="ml"] .dock-call { font-size: 14px; }
   html[lang="ml"] .dock-wa { padding: 0 14px; font-size: 14.5px; }
 }
-@media (max-width: 369px) {
+@media (max-width: 369.98px) {
   html[lang="ml"] .dock-plan b { font-size: 15.5px; }
 }
-@media (max-width: 349px) {
+@media (max-width: 349.98px) {
   html[lang="ml"] .po:nth-child(odd) { padding-right: 8px; }
   html[lang="ml"] .po:nth-child(even) { padding-left: 8px; }
   html[lang="ml"] .po dd { font-size: 14px; }
   html[lang="ml"] .po-kw dd, html[lang="ml"] .po-sub dd { font-size: 24px; }
   html[lang="ml"] .dock-call { display: none; }
 }
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500.98px) {
   html[lang="ml"] .hero-title { font-size: clamp(22px, 7.6vh, 34px); }
 }

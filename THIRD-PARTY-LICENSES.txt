@@ -1,9 +1,10 @@
 Third-party material in the United Green Energy website
 =======================================================
 
-All of it is stored in this folder: the fonts in fonts/ and the photos in
-photos/. The logo and icons (photos/logo-mark.png, icon-32.png,
-icon-180.png) belong to United Green Energy System.
+All of it is stored in this folder: the fonts in fonts/ and the photos and
+logos in photos/. The logo and icons (photos/logo-mark.png, icon-32.png,
+icon-180.png) belong to United Green Energy System. The scheme's logo and
+the makers' logos belong to their owners (see LOGOS OF OTHER ORGANISATIONS).
 
 
 FONTS
@@ -49,6 +50,53 @@ The WhatsApp mark on the round button is from Simple Icons
 of its owner; the mark is used only on the button that opens WhatsApp.
 
 
+LOGOS OF OTHER ORGANISATIONS
+----------------------------
+
+These are official marks and trademarks of their owners. No open license
+covers them. They are shown only to name the scheme United Green is
+registered under, the bodies it is accredited by and the makes it
+installs, and they don't mean that any of these organisations endorses
+United Green. Before using them anywhere
+else, ask the owner, or check the dealer or installer agreement.
+
+PM Surya Ghar: Muft Bijli Yojana (Government of India scheme)
+  photos/pm-surya-ghar.svg, from the national portal:
+  https://pmsuryaghar.gov.in/assets/images/website/PMSuryaGharLogo.svg
+  Unchanged, except that the numbers in the drawing were rounded to make
+  the file smaller. Shown small, beside "Registered vendor".
+
+ANERT (Agency for New and Renewable Energy Research and Technology,
+Government of Kerala)
+  photos/anert.png, made from a picture supplied for the site on
+  18 December 2026: cut out of its white background, with the word
+  "ANERT" under the emblem left out. Shown small, beside "ANERT Kerala
+  Accredited".
+
+MNRE (Ministry of New and Renewable Energy, Government of India)
+  photos/mnre.png, a "Govt. of India MNRE Approved" seal, made from a
+  picture supplied for the site on 18 December 2026: cut out of its white
+  background, with the words "Channel partner" under it left out. Shown
+  small, beside "MNRE Accredited". It is not the State Emblem of India,
+  which a business may not use.
+
+  For these two, United Green should confirm that it may show them (see
+  README.md, "Please confirm with the owner").
+
+The makers' logos, in photos/makes/, each made from the maker's own file
+and drawn in one colour, the navy of the page's text:
+  adani-solar.png       Adani Solar        adanisolar.com, header logo
+  waaree.png            Waaree             shop.waaree.com, shop logo
+  premier-energies.svg  Premier Energies   premierenergies.com, header logo
+  enphase.svg           Enphase Energy     Wikimedia Commons, Enphase_logo.svg
+  deye.png              Deye               deyeinverter.com, logo download
+  pvblink.svg           PVblink            pvblink.com, header logo
+  utl-solar.png         UTL Solar          utlsolar.com, header logo
+  microtek.svg          Microtek           microtek.in, header logo
+  polycab.svg           Polycab            polycab.com, header logo
+  excel-earthings.png   Excel Earthings    excelearthings.com, header logo
+
+
 PHOTOS
 ------
 
@@ -68,3 +116,7 @@ Photographers, by photo:
   midlands        Sreehari Devadas    images.unsplash.com/photo-1585229190075-5d94076e3c81
   highrange       Shai Pal            unsplash.com/photos/hgTnF-2w5fM
   terrace         Cong Long Vu        unsplash.com/photos/rY7NZOEiCzY
+
+share.jpg and share-ml.jpg, the pictures shown when the page is shared, are
+made from the roof photo, with the page's headline in English and in
+Malayalam.

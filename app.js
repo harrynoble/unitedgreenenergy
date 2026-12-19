@@ -110,9 +110,21 @@
   var menu = UG.qs('#menu');
   var menuOpen = false;
 
+  /* The section on screen is marked in the header's links and in the phone
+     menu: the one crossing a line 40% of the way down the window. */
   safe('header', function () {
-    var links = UG.qsa('.links a').map(function (a) {
-      return { a: a, sec: UG.qs(a.getAttribute('href')) };
+    /* the link to the section on screen is set a little heavier, and each
+       header link keeps the width of its heavier self, so that its
+       neighbours never shift as the reader scrolls */
+    UG.qsa('.links a').forEach(function (a) {
+      var w = document.createElement('span');
+      w.textContent = a.textContent;
+      a.textContent = '';
+      a.append(w);
+      UG.hold(a, [w.textContent]);
+    });
+    var links = UG.qsa('.links a, .menu-links a').map(function (a) {
+      return { a: a, href: a.getAttribute('href'), sec: UG.qs(a.getAttribute('href')) };
     });
     onScroll(function () {
       head.classList.toggle('is-scrolled', window.scrollY > 8);
@@ -120,10 +132,10 @@
       links.forEach(function (l) {
         if (!l.sec) return;
         var r = l.sec.getBoundingClientRect();
-        if (r.top <= mark && r.bottom > mark) cur = l.a;
+        if (r.top <= mark && r.bottom > mark) cur = l.href;
       });
       links.forEach(function (l) {
-        if (l.a === cur) l.a.setAttribute('aria-current', 'true');
+        if (l.href === cur) l.a.setAttribute('aria-current', 'true');
         else l.a.removeAttribute('aria-current');
       });
     });
@@ -163,23 +175,61 @@
     else if (wide.addListener) wide.addListener(onWide);
   });
 
-  /* Power cut switch: what each kind of system does when KSEB supply fails. */
+  /* Power cut switch: what each kind of system does when KSEB supply fails.
+     The switch is the KSEB supply, so it is on until the power is cut. */
   safe('power cut', function () {
     var btn = UG.qs('[data-cut]');
     var table = UG.qs('[data-cut-table]');
     var say = UG.qs('[data-cut-say]');
     if (!btn || !table) return;
     var chips = UG.qsa('.st-state', table);
-    btn.addEventListener('click', function () {
-      var on = btn.getAttribute('aria-pressed') !== 'true';
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      table.classList.toggle('is-cut', on);
+    /* the sentence and each system's state keep one size, whichever they say */
+    if (say) UG.hold(say.parentNode, [t.cutOn, t.cutOff]);
+    var states = chips.map(function (c) {
+      var w = document.createElement('span');
+      w.textContent = c.textContent;
+      c.textContent = '';
+      c.append(w);
+      UG.hold(c, [c.getAttribute('data-state-on'), c.getAttribute('data-state-off')]);
+      return w;
+    });
+    /* the power cut row is set heavier while the power is cut: each of its
+       cells keeps the room of its heavier self, so the table keeps its size */
+    UG.qsa('.st-cutrow .st-c', table).forEach(function (cell) {
+      var box = document.createElement('span'), w = document.createElement('span');
+      box.className = 'st-t';
+      w.textContent = cell.textContent;
+      cell.textContent = '';
+      box.append(w);
+      cell.append(box);
+      UG.hold(box, [w.textContent]);
+    });
+    btn.addEventListener('click', function (e) {
+      var cut = btn.getAttribute('aria-checked') !== 'false';
+      btn.setAttribute('aria-checked', cut ? 'false' : 'true');
+      table.classList.toggle('is-cut', cut);
       chips.forEach(function (c, i) {
-        c.textContent = c.getAttribute(on ? 'data-state-off' : 'data-state-on');
-        c.classList.toggle('is-off', on && i === 0);
-        c.classList.toggle('is-battery', on && i === 1);
+        states[i].textContent = c.getAttribute(cut ? 'data-state-off' : 'data-state-on');
+        c.classList.toggle('is-off', cut && i === 0);
+        c.classList.toggle('is-battery', cut && i === 1);
       });
-      say.textContent = on ? t.cutOn : t.cutOff;
+      say.textContent = cut ? t.cutOn : t.cutOff;
+      if (e.isTrusted) UG.track('Power cut switch', { supply: cut ? 'cut' : 'on' });
+    });
+  });
+
+  /* Counting what visitors do, for the owner's visitor statistics: calls,
+     WhatsApp chats and emails, with the part of the page they came from.
+     Nothing is counted until a statistics service is added (see README.md). */
+  safe('counting', function () {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      var href = a.getAttribute('href');
+      var kind = /^tel:/.test(href) ? 'Call' : /wa\.me\//.test(href) ? 'WhatsApp' : /^mailto:/.test(href) ? 'Email' : '';
+      if (!kind) return;
+      var part = a.closest('section[id], header, footer, .dock');
+      UG.track(kind, { from: part ? (part.id || part.className.split(' ')[0] || part.tagName.toLowerCase()) : 'page' });
     });
   });
 
@@ -254,11 +304,16 @@
     var field = function (n) { return form.elements[n]; };
     var needed = ['name', 'place'];
 
+    /* the messages are written in only when needed, so the page never shows
+       them before a visitor has tried to send the form */
+    var errText = { name: t.errName, place: t.errPlace };
     function showError(n, on) {
       var el = field(n), err = UG.qs('#ask-' + n + '-err');
       if (on) el.setAttribute('aria-invalid', 'true');
       else el.removeAttribute('aria-invalid');
-      if (err) err.hidden = !on;
+      if (!err) return;
+      err.textContent = on ? errText[n] : '';
+      err.hidden = !on;
     }
 
     function check() {
@@ -299,13 +354,16 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (check()) go(UG.wa(message()));
+      if (!check()) return;
+      UG.track('Site visit form', { via: 'WhatsApp', need: field('need').value });
+      go(UG.wa(message()));
     });
 
     var mailBtn = UG.qs('[data-mail]', form);
     if (mailBtn) {
       mailBtn.addEventListener('click', function () {
         if (!check()) return;
+        UG.track('Site visit form', { via: 'Email', need: field('need').value });
         window.location.href = 'mailto:' + UG.MAIL +
           '?subject=' + encodeURIComponent(t.askSubject + field('place').value.trim()) +
           '&body=' + encodeURIComponent(message());
@@ -330,6 +388,18 @@
 
   safe('sunlight', function () {
     var hero = UG.qs('.hero'), roof = UG.qs('.roof'), img = UG.qs('.roof-img'), beam = UG.qs('.roof-glass i');
+    /* The band of stronger light in the opening is a second layer of the same
+       photo. It is made here rather than written in the page, so the photo is
+       in the page once; it asks for the same file, which the browser already
+       has. It is only needed while the opening has yet to start. */
+    if (img && !UG.reduced() && !UG.arrived && !root.classList.contains('is-lit')) {
+      var sun = img.cloneNode(false);
+      sun.className = 'roof-sun';
+      sun.alt = '';
+      sun.setAttribute('aria-hidden', 'true');
+      sun.removeAttribute('fetchpriority');
+      img.after(sun);
+    }
     var lit = function () { root.classList.add('is-go', 'is-lit'); };
     if (img && img.decode) img.decode().then(lit, lit); else lit();
     if (!beam || UG.reduced()) return;
@@ -383,6 +453,50 @@
     UG.sun = { go: go, state: function () { return { at: at, goal: goal, on: on, running: !!raf }; } };
   });
 
+  /* The free estimate sits beside the hero's button. On laptops the roof is
+     beside the words, and where the window is too narrow for the line to
+     stay clear of the tiles there, it moves under the button, and if it
+     would still touch them, it wraps short of them. The roof's edge is a
+     slant, so it is followed point by point: EDGE gives, from the top of
+     the roof photo (0) to its foot (1), where the tiles begin, as a share
+     of the photo's width, measured from the photo itself. The roof and the
+     line are measured without their rise in the opening, so the line is
+     placed for where both come to rest. -------------------------------- */
+
+  safe('hero fit', function () {
+    var hero = UG.qs('.hero'), note = UG.qs('.hero-note'), roof = UG.qs('.roof');
+    if (!hero || !note || !roof) return;
+    var EDGE = [[0, .634], [.225, .3425], [.325, .3085], [.35, .2815], [1, .006]];
+    function tiles(y) {
+      var h = hero.getBoundingClientRect(),
+          t = (y - h.top - roof.offsetTop) / roof.offsetHeight, i = 1;
+      if (t <= 0) return Infinity;
+      t = Math.min(t, 1);
+      while (EDGE[i][0] < t) i++;
+      var a = EDGE[i - 1], b = EDGE[i];
+      return h.left + roof.offsetLeft + (a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0])) * roof.offsetWidth;
+    }
+    /* how far the line stays clear of the tiles, where it comes to rest;
+       the roof widens towards its foot, so its lowest point is the tightest */
+    function room(el) {
+      var b = el.getBoundingClientRect(), m = getComputedStyle(el).transform, dy = 0;
+      if (m && m !== 'none' && window.DOMMatrixReadOnly) dy = new DOMMatrixReadOnly(m).m42;
+      return tiles(b.bottom - dy) - 24 - b.right;
+    }
+    function fit() {
+      hero.classList.remove('is-stack');
+      note.style.maxWidth = '';
+      if (room(note) >= 0) return;
+      hero.classList.add('is-stack');
+      for (var n = 0; n < 3 && room(note) < 0; n++) {
+        note.style.maxWidth = Math.max(160, note.getBoundingClientRect().width + room(note)) + 'px';
+      }
+    }
+    fit();
+    window.addEventListener('resize', u.debounce(fit, 120));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  });
+
   /* A refresh opens the page at the very top. Browsers would go back to
      wherever it was last scrolled, which could leave the headline half under
      the header. They decide that while the page is being left, so that's
@@ -417,13 +531,13 @@
     var link = UG.qs('[data-lang-switch]');
     var form = UG.qs('#ask'), cut = UG.qs('[data-cut]');
     var marks = function () {
-      return UG.qsa('main section, main h2, main h3, main p, main li, main figure, main summary, main .st-row, main .field, main .po, .foot p, .foot h2');
+      return UG.qsa('main section, main h2, main h3, main h4, main p, main li, main figure, main summary, main .st-row, main .kit-g, main .field, main .po, .foot p, .foot h2, .foot li');
     };
     var qas = UG.qsa('.qa');
 
     if (link) link.addEventListener('click', function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
-      var s = { plan: UG.plan && UG.plan.state, cut: cut && cut.getAttribute('aria-pressed') === 'true' };
+      var s = { plan: UG.plan && UG.plan.state, cut: cut && cut.getAttribute('aria-checked') === 'false' };
       s.open = qas.map(function (q) { return q.open; });
       if (form) s.form = {
         name: form.elements.name.value, place: form.elements.place.value, msg: form.elements.msg.value,
